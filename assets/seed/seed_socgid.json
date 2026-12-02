@@ -1,0 +1,1622 @@
+{
+  "_meta": {
+    "version": "2.5",
+    "created_at": "2026-11-29",
+    "status": "draft_seed",
+    "warning": "Учебные данные. Формулировки, сроки, суммы и ссылки требуют проверки по официальным источникам. Не является юридической консультацией. Перед публикацией замените учебные источники на официальные страницы.",
+    "region": "42",
+    "municipality": "42-topki",
+    "authors": [
+      "Черепенькин Тимур Антонович",
+      "Ударцев Степан [отчество уточняется]"
+    ],
+    "schema": "Связи: SituationMeasure, MeasureDocument, MeasureSource. В денормализованном seed источник содержит Source.code, а MeasureSource представлен полями is_primary и sort_order. RuleGroup.code уникален; Rule.group_code ссылается на него. Поле territory — Territory.code. `_meta.contacts` — минимальный блок контактов КСЗН. Календарные даты — YYYY-MM-DD, служебные метки — ISO 8601 UTC.",
+    "verification_note": "В учебном seed (`_meta.status=draft_seed`) verified_at — дата подготовки учебного примера, а не подтверждение КСЗН. verified_by содержит маркер «Учебный пример (не проверено)»; это не подтверждение. validity_confirmed=true означает учебное подтверждение действия при отсутствии дат, а не официальную проверку. До релиза заменить verified_by на участника, фактически проверившего сведения; не указывать сотрудника КСЗН без согласования. В v2.3 у каждой меры с manual_check_required заполнен manual_check_note, а подтверждение срока имеет дату validity_confirmed_at.",
+    "demo_note": "Две демонстрационные записи (demo_archived, demo_expired) нужны только для проверки сообщений о статусах. В публичном каталоге, подборе и поиске они не показываются.",
+    "publication_rule": "published: status=published, verification_status=verified, verified_at и verified_by заполнены, validity_confirmed_at обязателен при validity_confirmed; training допустим только при meta.status=draft_seed",
+    "updated_at": "2026-12-02T10:27:11Z",
+    "rule_count": 12,
+    "group_count": 8,
+    "measure_count": 13,
+    "source_count": 13,
+    "contacts": {
+      "name": "КСЗН Топкинского муниципального округа",
+      "phone": "уточняется",
+      "address": "уточняется",
+      "mode": "уточняется",
+      "source_url": null,
+      "accessed_at": null
+    }
+  },
+  "territories": [
+    {
+      "code": "RF",
+      "name": "Российская Федерация",
+      "level": "federal",
+      "parent_code": null
+    },
+    {
+      "code": "42",
+      "name": "Кемеровская область — Кузбасс",
+      "level": "regional",
+      "parent_code": "RF"
+    },
+    {
+      "code": "42-topki",
+      "name": "Топкинский муниципальный округ",
+      "level": "municipal",
+      "parent_code": "42"
+    }
+  ],
+  "categories": [
+    {
+      "code": "family",
+      "name": "Семьи с детьми",
+      "description": "Пособия, выплаты и меры поддержки семей с детьми.",
+      "sort_order": 1
+    },
+    {
+      "code": "housing",
+      "name": "ЖКУ и жильё",
+      "description": "Субсидии и компенсации расходов на жилищно-коммунальные услуги.",
+      "sort_order": 2
+    },
+    {
+      "code": "social_support",
+      "name": "Социальная помощь",
+      "description": "Адресная помощь и поддержка в трудной жизненной ситуации.",
+      "sort_order": 3
+    },
+    {
+      "code": "disability",
+      "name": "Инвалидность и уход",
+      "description": "Меры поддержки людей с инвалидностью и уход за ними.",
+      "sort_order": 4
+    },
+    {
+      "code": "elderly",
+      "name": "Пожилые граждане",
+      "description": "Меры поддержки граждан старшего возраста.",
+      "sort_order": 5
+    },
+    {
+      "code": "documents",
+      "name": "Удостоверения и справки",
+      "description": "Выдача удостоверений и справок.",
+      "sort_order": 6
+    },
+    {
+      "code": "veterans",
+      "name": "Ветераны и военнослужащие",
+      "description": "Меры поддержки ветеранов, военнослужащих и их семей.",
+      "sort_order": 7
+    }
+  ],
+  "situations": [
+    {
+      "code": "birth",
+      "title": "Рождение ребёнка",
+      "description": "Пособия и выплаты, связанные с рождением и воспитанием ребёнка.",
+      "icon": "baby",
+      "sort_order": 1
+    },
+    {
+      "code": "large_family",
+      "title": "Многодетная семья",
+      "description": "Меры поддержки семей с тремя и более детьми.",
+      "icon": "family",
+      "sort_order": 2
+    },
+    {
+      "code": "disability",
+      "title": "Инвалидность и уход",
+      "description": "Меры для людей с инвалидностью и тех, кто за ними ухаживает.",
+      "icon": "accessibility",
+      "sort_order": 3
+    },
+    {
+      "code": "utilities",
+      "title": "Оплата ЖКУ",
+      "description": "Субсидии и компенсации расходов на жилищно-коммунальные услуги.",
+      "icon": "home",
+      "sort_order": 4
+    },
+    {
+      "code": "hard_life",
+      "title": "Трудная жизненная ситуация",
+      "description": "Помощь при временных трудностях, потере дохода или близкого.",
+      "icon": "lifebuoy",
+      "sort_order": 5
+    },
+    {
+      "code": "elderly",
+      "title": "Пожилой возраст",
+      "description": "Меры поддержки граждан старшего возраста.",
+      "icon": "elderly",
+      "sort_order": 6
+    }
+  ],
+  "documents": [
+    {
+      "code": "passport",
+      "name": "Паспорт гражданина РФ",
+      "description": "Документ, удостоверяющий личность заявителя."
+    },
+    {
+      "code": "birth_certificate",
+      "name": "Свидетельство о рождении ребёнка",
+      "description": "Документ, подтверждающий рождение ребёнка."
+    },
+    {
+      "code": "marriage_certificate",
+      "name": "Свидетельство о заключении брака",
+      "description": "Документ, подтверждающий заключение брака."
+    },
+    {
+      "code": "divorce_certificate",
+      "name": "Свидетельство о расторжении брака",
+      "description": "Документ, подтверждающий расторжение брака."
+    },
+    {
+      "code": "income_certificate",
+      "name": "Справка о доходах",
+      "description": "Документ о доходах заявителя и членов семьи за расчётный период."
+    },
+    {
+      "code": "family_composition",
+      "name": "Справка о составе семьи",
+      "description": "Документ, подтверждающий состав семьи."
+    },
+    {
+      "code": "residence_registration",
+      "name": "Документ о регистрации по месту жительства",
+      "description": "Документ о регистрации по месту жительства или пребывания."
+    },
+    {
+      "code": "large_family_certificate",
+      "name": "Удостоверение многодетной семьи",
+      "description": "Документ, подтверждающий статус многодетной семьи."
+    },
+    {
+      "code": "disability_certificate",
+      "name": "Справка об инвалидности",
+      "description": "Документ, подтверждающий инвалидность."
+    },
+    {
+      "code": "ipra",
+      "name": "Индивидуальная программа реабилитации и абилитации (ИПРА)",
+      "description": "Программа реабилитационных мероприятий и технических средств."
+    },
+    {
+      "code": "veteran_certificate",
+      "name": "Удостоверение ветерана",
+      "description": "Документ, подтверждающий льготный статус."
+    },
+    {
+      "code": "military_service_certificate",
+      "name": "Справка о прохождении военной службы",
+      "description": "Документ, подтверждающий прохождение военной службы."
+    },
+    {
+      "code": "housing_documents",
+      "name": "Документы на жилое помещение",
+      "description": "Выписка, технический паспорт и другие документы на жильё."
+    },
+    {
+      "code": "utility_bills",
+      "name": "Квитанции на оплату ЖКУ",
+      "description": "Квитанции и сведения об оплате жилищно-коммунальных услуг."
+    },
+    {
+      "code": "bank_details",
+      "name": "Реквизиты счёта для выплаты",
+      "description": "Реквизиты счёта заявителя для перечисления выплаты."
+    },
+    {
+      "code": "snils",
+      "name": "СНИЛС",
+      "description": "Страховой номер индивидуального лицевого счёта. В прототипе номер не хранится."
+    },
+    {
+      "code": "work_book",
+      "name": "Трудовая книжка или сведения о трудовой деятельности",
+      "description": "Документ, подтверждающий трудовую деятельность."
+    },
+    {
+      "code": "unemployment_certificate",
+      "name": "Справка о постановке на учёт в центре занятости",
+      "description": "Документ, подтверждающий статус безработного."
+    },
+    {
+      "code": "pension_certificate",
+      "name": "Пенсионное удостоверение или справка о пенсии",
+      "description": "Документ, подтверждающий получение пенсии."
+    },
+    {
+      "code": "death_certificate",
+      "name": "Свидетельство о смерти",
+      "description": "Документ, подтверждающий смерть."
+    },
+    {
+      "code": "kinship_documents",
+      "name": "Документы, подтверждающие родство",
+      "description": "Документы, подтверждающие родственные связи."
+    },
+    {
+      "code": "guardianship_documents",
+      "name": "Документы об опеке или попечительстве",
+      "description": "Документы, подтверждающие полномочия опекуна или попечителя."
+    },
+    {
+      "code": "medical_documents",
+      "name": "Медицинские документы",
+      "description": "Медицинские документы. В прототипе диагнозы не хранятся."
+    },
+    {
+      "code": "school_certificate",
+      "name": "Справка из образовательной организации",
+      "description": "Справка, подтверждающая обучение ребёнка."
+    },
+    {
+      "code": "student_certificate",
+      "name": "Справка об обучении",
+      "description": "Справка, подтверждающая обучение заявителя."
+    },
+    {
+      "code": "donor_certificate",
+      "name": "Удостоверение почётного донора",
+      "description": "Документ, подтверждающий статус почётного донора."
+    },
+    {
+      "code": "photo",
+      "name": "Фотография",
+      "description": "Фотография для оформления удостоверения."
+    },
+    {
+      "code": "application",
+      "name": "Заявление",
+      "description": "Заявление установленной формы. Заполняется при подаче."
+    },
+    {
+      "code": "consent",
+      "name": "Согласие на обработку персональных данных",
+      "description": "Согласие на обработку персональных данных. В прототипе не сохраняется."
+    },
+    {
+      "code": "other_documents",
+      "name": "Иные документы по запросу",
+      "description": "Документы, которые могут потребоваться в зависимости от ситуации."
+    }
+  ],
+  "measures": [
+    {
+      "code": "child_benefit",
+      "title": "Пособие на ребёнка",
+      "category": "family",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "birth",
+          "relevance_note": "Мера доступна семьям с детьми, в том числе после рождения ребёнка.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Региональное пособие семьям с детьми при соблюдении условий по доходу и составу семьи.",
+      "full_description": "Учебное описание меры. Пособие предназначено семьям с детьми, постоянно проживающим на территории Кемеровской области. Точные условия, размер и периодичность выплаты уточняются по официальному источнику.",
+      "who_is_eligible": "Семьи с детьми, постоянно проживающие на территории Кемеровской области, при соблюдении условий по доходу и составу семьи.",
+      "application_channel": "КСЗН, МФЦ или портал «Вкузбассе.рф»",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": true,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "birth_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "На каждого ребёнка",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "income_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 3
+        },
+        {
+          "code": "family_composition",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 4
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 5
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 6
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_child_benefit_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "children_count",
+              "op": ">=",
+              "value": 1,
+              "description": "В семье есть хотя бы один ребёнок",
+              "sort_order": 1,
+              "group_code": "rg_child_benefit_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_child_benefit_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить среднедушевой доход семьи и точное число детей в КСЗН.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "birth_benefit",
+      "title": "Единовременное пособие при рождении ребёнка",
+      "category": "family",
+      "territory": "RF",
+      "level": "federal",
+      "situations": [
+        {
+          "code": "birth",
+          "relevance_note": "Мера связана с рождением ребёнка и выплачивается один из родителей.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Единовременная выплата при рождении ребёнка.",
+      "full_description": "Учебное описание меры. Выплата предназначена одному из родителей при рождении ребёнка. Точные условия, размер и порядок обращения уточняются по официальному источнику.",
+      "who_is_eligible": "Один из родителей при рождении ребёнка; условия и перечень получателей уточняются по официальному источнику.",
+      "application_channel": "СФР, МФЦ или портал «Госуслуги»",
+      "authority": "Социальный фонд России",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": false,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "birth_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 3
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        }
+      ],
+      "sources": [
+        {
+          "title": "Социальный фонд России",
+          "url": "https://sfr.gov.ru/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_birth_benefit_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "children_count",
+              "op": ">=",
+              "value": 1,
+              "description": "В семье есть хотя бы один ребёнок",
+              "sort_order": 1,
+              "group_code": "rg_birth_benefit_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_birth_benefit_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": false,
+      "manual_check_note": null,
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "large_family_payment",
+      "title": "Ежемесячная выплата на детей из многодетной семьи",
+      "category": "family",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "large_family",
+          "relevance_note": "Мера предназначена семьям с тремя и более детьми.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Региональная выплата на детей из многодетной семьи.",
+      "full_description": "Учебное описание меры. Выплата предназначена многодетным семьям при соблюдении региональных условий по составу семьи и доходу. Точные условия, размер и периодичность уточняются по официальному источнику.",
+      "who_is_eligible": "Многодетные семьи с тремя и более детьми при соблюдении региональных условий.",
+      "application_channel": "КСЗН, МФЦ или портал «Вкузбассе.рф»",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": true,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "birth_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "На каждого ребёнка",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "large_family_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 3
+        },
+        {
+          "code": "income_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 4
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 5
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 6
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_large_family_payment_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "children_count",
+              "op": ">=",
+              "value": 3,
+              "description": "Трое или более детей",
+              "sort_order": 1,
+              "group_code": "rg_large_family_payment_1"
+            },
+            {
+              "field": "beneficiary_category",
+              "op": "==",
+              "value": "large_family",
+              "description": "Статус многодетной семьи",
+              "sort_order": 2,
+              "group_code": "rg_large_family_payment_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_large_family_payment_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить состав семьи, точное число детей и доход семьи.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "large_family_certificate",
+      "title": "Удостоверение многодетной семьи",
+      "category": "documents",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "large_family",
+          "relevance_note": "Удостоверение подтверждает статус многодетной семьи для получения мер поддержки.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Оформление удостоверения многодетной семьи.",
+      "full_description": "Учебное описание меры. Удостоверение подтверждает статус многодетной семьи и может использоваться для получения других мер поддержки. Точные условия и перечень документов уточняются по официальному источнику.",
+      "who_is_eligible": "Семьи с тремя и более несовершеннолетними детьми или детьми до 23 лет при обучении, постоянно проживающие на территории региона.",
+      "application_channel": "КСЗН или МФЦ",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": false,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "birth_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "На каждого ребёнка",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "marriage_certificate",
+          "required": false,
+          "copies": 1,
+          "note": "Если применимо",
+          "validity_text": "не установлен",
+          "sort_order": 3
+        },
+        {
+          "code": "photo",
+          "required": true,
+          "copies": 2,
+          "note": "Размер и требования уточняются",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 5
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_large_family_certificate_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "children_count",
+              "op": ">=",
+              "value": 3,
+              "description": "Трое или более детей",
+              "sort_order": 1,
+              "group_code": "rg_large_family_certificate_1"
+            },
+            {
+              "field": "beneficiary_category",
+              "op": "==",
+              "value": "large_family",
+              "description": "Статус многодетной семьи",
+              "sort_order": 2,
+              "group_code": "rg_large_family_certificate_1"
+            },
+            {
+              "field": "age_group",
+              "op": "in",
+              "value": [
+                "18_59",
+                "60_plus"
+              ],
+              "description": "Заявитель — взрослый",
+              "sort_order": 3,
+              "group_code": "rg_large_family_certificate_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_large_family_certificate_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить возраст и состав семьи, статус многодетной семьи.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "housing_subsidy",
+      "title": "Субсидия на оплату ЖКУ",
+      "category": "housing",
+      "territory": "RF",
+      "level": "federal",
+      "situations": [
+        {
+          "code": "utilities",
+          "relevance_note": "Мера помогает снизить расходы на оплату жилищно-коммунальных услуг.",
+          "sort_order": 1
+        },
+        {
+          "code": "hard_life",
+          "relevance_note": "Мера может быть доступна при временных трудностях с оплатой ЖКУ.",
+          "sort_order": 2
+        }
+      ],
+      "short_description": "Субсидия для граждан и семей, чьи расходы на ЖКУ превышают установленную долю дохода.",
+      "full_description": "Учебное описание меры. Субсидия компенсирует часть расходов на оплату жилищно-коммунальных услуг. Точные условия, расчёт и порядок обращения уточняются по официальному источнику.",
+      "who_is_eligible": "Граждане и семьи с невысоким доходом, расходы которых на ЖКУ превышают установленную долю дохода.",
+      "application_channel": "КСЗН, МФЦ или портал «Госуслуги»",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": true,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "family_composition",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 2
+        },
+        {
+          "code": "income_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 3
+        },
+        {
+          "code": "housing_documents",
+          "required": true,
+          "copies": 1,
+          "note": "Состав документов уточняется",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        },
+        {
+          "code": "utility_bills",
+          "required": true,
+          "copies": 1,
+          "note": "За расчётный период",
+          "validity_text": "30 дней",
+          "sort_order": 5
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 6
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 7
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_housing_subsidy_1"
+        }
+      ],
+      "rule_groups": [],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить доход семьи и отсутствие задолженности по оплате ЖКУ.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "housing_compensation",
+      "title": "Компенсация расходов на оплату ЖКУ",
+      "category": "housing",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "utilities",
+          "relevance_note": "Мера компенсирует часть расходов на ЖКУ для отдельных категорий граждан.",
+          "sort_order": 1
+        },
+        {
+          "code": "disability",
+          "relevance_note": "Мера может быть доступна людям с инвалидностью.",
+          "sort_order": 2
+        },
+        {
+          "code": "elderly",
+          "relevance_note": "Мера может быть доступна гражданам старшего возраста.",
+          "sort_order": 3
+        }
+      ],
+      "short_description": "Компенсация расходов на ЖКУ для отдельных льготных категорий.",
+      "full_description": "Учебное описание меры. Компенсация предназначена отдельным категориям граждан: инвалидам, ветеранам, многодетным семьям и другим льготникам. Точные условия и порядок обращения уточняются по официальному источнику.",
+      "who_is_eligible": "Отдельные категории граждан: инвалиды, ветераны, многодетные семьи и другие льготники.",
+      "application_channel": "КСЗН или МФЦ",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": false,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "disability_certificate",
+          "required": false,
+          "copies": 1,
+          "note": "Если применимо",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "veteran_certificate",
+          "required": false,
+          "copies": 1,
+          "note": "Если применимо",
+          "validity_text": "не установлен",
+          "sort_order": 3
+        },
+        {
+          "code": "housing_documents",
+          "required": true,
+          "copies": 1,
+          "note": "Состав документов уточняется",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        },
+        {
+          "code": "utility_bills",
+          "required": true,
+          "copies": 1,
+          "note": "За расчётный период",
+          "validity_text": "30 дней",
+          "sort_order": 5
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 6
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 7
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_housing_compensation_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "beneficiary_category",
+              "op": "in",
+              "value": [
+                "disabled",
+                "veteran",
+                "large_family",
+                "other"
+              ],
+              "description": "Есть льготная категория",
+              "sort_order": 1,
+              "group_code": "rg_housing_compensation_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_housing_compensation_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": false,
+      "manual_check_note": null,
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "social_help_low_income",
+      "title": "Государственная социальная помощь малоимущим",
+      "category": "social_support",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "hard_life",
+          "relevance_note": "Мера предназначена для поддержки малоимущих граждан и семей.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Адресная помощь малоимущим гражданам и семьям.",
+      "full_description": "Учебное описание меры. Государственная социальная помощь предоставляется малоимущим гражданам и семьям при соблюдении условий по доходу. Точные условия, размер и порядок обращения уточняются по официальному источнику.",
+      "who_is_eligible": "Малоимущие граждане и семьи, среднедушевой доход которых ниже установленной величины.",
+      "application_channel": "КСЗН или МФЦ",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": true,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "income_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 2
+        },
+        {
+          "code": "family_composition",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 3
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 5
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_social_help_low_income_1"
+        }
+      ],
+      "rule_groups": [],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить доход и состав семьи по документам.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "targeted_family_help",
+      "title": "Адресная помощь семьям с детьми в трудной жизненной ситуации",
+      "category": "social_support",
+      "territory": "42-topki",
+      "level": "municipal",
+      "situations": [
+        {
+          "code": "hard_life",
+          "relevance_note": "Мера предназначена семьям с детьми, оказавшимся в трудной жизненной ситуации.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Адресная помощь семьям с детьми после проверки доходов и условий жизни.",
+      "full_description": "Учебное описание меры. Помощь предоставляется семьям с детьми в трудной жизненной ситуации после проверки доходов и условий жизни. Точные условия, размер и порядок обращения уточняются по официальному источнику.",
+      "who_is_eligible": "Семьи с детьми в трудной жизненной ситуации после проверки доходов и условий жизни.",
+      "application_channel": "КСЗН или МФЦ",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": true,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "birth_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "На каждого ребёнка",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "income_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 3
+        },
+        {
+          "code": "family_composition",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 4
+        },
+        {
+          "code": "other_documents",
+          "required": true,
+          "copies": 1,
+          "note": "Документы, подтверждающие трудную жизненную ситуацию",
+          "validity_text": "не установлен",
+          "sort_order": 5
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 6
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 7
+        }
+      ],
+      "sources": [
+        {
+          "title": "КСЗН Топкинского муниципального округа",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Раздел КСЗН; конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_targeted_family_help_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "children_count",
+              "op": ">=",
+              "value": 1,
+              "description": "В семье есть дети",
+              "sort_order": 1,
+              "group_code": "rg_targeted_family_help_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_targeted_family_help_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить состав семьи, доход и наличие трудной жизненной ситуации.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "home_social_service",
+      "title": "Социальное обслуживание на дому",
+      "category": "disability",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "disability",
+          "relevance_note": "Мера предназначена людям с инвалидностью, нуждающимся в помощи на дому.",
+          "sort_order": 1
+        },
+        {
+          "code": "elderly",
+          "relevance_note": "Мера доступна пожилым гражданам, нуждающимся в помощи на дому.",
+          "sort_order": 2
+        }
+      ],
+      "short_description": "Помощь на дому для пожилых граждан и людей с инвалидностью.",
+      "full_description": "Учебное описание меры. Социальное обслуживание на дому включает помощь в быту и поддержку для граждан, которые нуждаются в постоянном или периодическом уходе. Точные условия и порядок оформления уточняются по официальному источнику.",
+      "who_is_eligible": "Пожилые граждане и люди с инвалидностью, нуждающиеся в постоянном или периодическом уходе.",
+      "application_channel": "КСЗН или МФЦ",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": false,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "disability_certificate",
+          "required": false,
+          "copies": 1,
+          "note": "Если применимо",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "pension_certificate",
+          "required": false,
+          "copies": 1,
+          "note": "Если применимо",
+          "validity_text": "не установлен",
+          "sort_order": 3
+        },
+        {
+          "code": "medical_documents",
+          "required": true,
+          "copies": 1,
+          "note": "Состав документов уточняется",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 5
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_home_social_service_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "OR",
+          "rules": [
+            {
+              "field": "beneficiary_category",
+              "op": "==",
+              "value": "disabled",
+              "description": "Есть инвалидность",
+              "sort_order": 1,
+              "group_code": "rg_home_social_service_1"
+            },
+            {
+              "field": "age_group",
+              "op": "==",
+              "value": "60_plus",
+              "description": "Возраст 60 лет и старше",
+              "sort_order": 2,
+              "group_code": "rg_home_social_service_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_home_social_service_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить степень нуждаемости в постороннем уходе и условия проживания.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "funeral_benefit",
+      "title": "Социальное пособие на погребение",
+      "category": "social_support",
+      "territory": "RF",
+      "level": "federal",
+      "situations": [
+        {
+          "code": "hard_life",
+          "relevance_note": "Мера может помочь при потере близкого и необходимости оплатить погребение.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Пособие на оплату погребения.",
+      "full_description": "Учебное описание меры. Пособие предназначено для компенсации расходов на погребение. Точные условия, размер и порядок обращения уточняются по официальному источнику.",
+      "who_is_eligible": "Лица, оплатившие погребение, или близкие умершего; условия уточняются.",
+      "application_channel": "СФР, МФЦ или портал «Госуслуги»",
+      "authority": "Социальный фонд России",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": false,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "death_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 3
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        }
+      ],
+      "sources": [
+        {
+          "title": "Социальный фонд России",
+          "url": "https://sfr.gov.ru/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_funeral_benefit_1"
+        }
+      ],
+      "rule_groups": [],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить, что пособие не назначено по другому основанию, и статус заявителя.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "kuzbass_pension",
+      "title": "«Пенсия Кузбасса»",
+      "category": "elderly",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "elderly",
+          "relevance_note": "Мера предназначена гражданам старшего возраста, постоянно проживающим в регионе.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Региональная мера поддержки граждан старшего возраста.",
+      "full_description": "Учебное описание меры. «Пенсия Кузбасса» предназначена гражданам старшего возраста при соблюдении региональных условий. Точные условия, размер и порядок обращения уточняются по официальному источнику.",
+      "who_is_eligible": "Граждане старшего возраста, постоянно проживающие в Кемеровской области, при соблюдении региональных условий.",
+      "application_channel": "КСЗН или МФЦ",
+      "authority": "КСЗН Топкинского муниципального округа",
+      "deadline_text": "требует уточнения",
+      "processing_text": "требует уточнения",
+      "legal_basis": "Уточняется по официальному источнику",
+      "income_dependent": true,
+      "documents": [
+        {
+          "code": "passport",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        },
+        {
+          "code": "pension_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Оригинал и копия",
+          "validity_text": "не установлен",
+          "sort_order": 2
+        },
+        {
+          "code": "income_certificate",
+          "required": true,
+          "copies": 1,
+          "note": "Срок действия уточняется",
+          "validity_text": "30 дней",
+          "sort_order": 3
+        },
+        {
+          "code": "bank_details",
+          "required": true,
+          "copies": 1,
+          "note": "Реквизиты счёта заявителя",
+          "validity_text": "не установлен",
+          "sort_order": 4
+        },
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Заполняется при подаче",
+          "validity_text": "не установлен",
+          "sort_order": 5
+        }
+      ],
+      "sources": [
+        {
+          "title": "Портал «Вкузбассе.рф»",
+          "url": "https://вкузбассе.рф/",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Конкретная страница уточняется",
+          "sort_order": 1,
+          "code": "src_kuzbass_pension_1"
+        }
+      ],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "age_group",
+              "op": "==",
+              "value": "60_plus",
+              "description": "Возраст 60 лет и старше",
+              "sort_order": 1,
+              "group_code": "rg_kuzbass_pension_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_kuzbass_pension_1"
+        }
+      ],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (не проверено)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": true,
+      "manual_check_note": "Проверить возраст, стаж и основание назначения пенсии.",
+      "validity_confirmed": true,
+      "validity_confirmed_at": "2026-11-29",
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "demo_archived",
+      "title": "Демонстрационная архивная мера",
+      "category": "social_support",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "hard_life",
+          "relevance_note": "Учебная запись для проверки сообщения об архиве.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Учебная запись. Не является действующей мерой поддержки.",
+      "full_description": "Демонстрационная запись для проверки статуса archived. В публичном каталоге не показывается. Не является реальной мерой поддержки и не описывает официальные условия.",
+      "who_is_eligible": "Не применимо: учебная запись.",
+      "application_channel": "Не применимо",
+      "authority": "Учебный пример",
+      "deadline_text": "не установлен",
+      "processing_text": "не установлен",
+      "legal_basis": "Не применимо: учебная запись",
+      "income_dependent": false,
+      "documents": [
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Учебная запись",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "Учебный пример",
+          "url": "https://example.org/socgid-demo-archive",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Не является официальным источником",
+          "sort_order": 1,
+          "code": "src_demo_archived_1"
+        }
+      ],
+      "rule_groups": [],
+      "status": "archived",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (демонстрация статуса)",
+      "verification_status": "training",
+      "valid_from": null,
+      "valid_to": null,
+      "manual_check_required": false,
+      "manual_check_note": null,
+      "validity_confirmed": false,
+      "validity_confirmed_at": null,
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "code": "demo_expired",
+      "title": "Демонстрационная мера с истёкшим сроком",
+      "category": "elderly",
+      "territory": "42",
+      "level": "regional",
+      "situations": [
+        {
+          "code": "elderly",
+          "relevance_note": "Учебная запись для проверки сообщения об истёкшем сроке.",
+          "sort_order": 1
+        }
+      ],
+      "short_description": "Учебная запись. Срок действия закончился, мера не действует.",
+      "full_description": "Демонстрационная запись для проверки статуса «мера утратила силу». Срок действия закончился 31.12.2025. В публичном каталоге не показывается. Не является реальной мерой поддержки.",
+      "who_is_eligible": "Не применимо: учебная запись.",
+      "application_channel": "Не применимо",
+      "authority": "Учебный пример",
+      "deadline_text": "не установлен",
+      "processing_text": "не установлен",
+      "legal_basis": "Не применимо: учебная запись",
+      "income_dependent": false,
+      "documents": [
+        {
+          "code": "application",
+          "required": true,
+          "copies": 1,
+          "note": "Учебная запись",
+          "validity_text": "не установлен",
+          "sort_order": 1
+        }
+      ],
+      "sources": [
+        {
+          "title": "Учебный пример",
+          "url": "https://example.org/socgid-demo-expired",
+          "accessed_at": "2026-11-29",
+          "is_primary": true,
+          "note": "Не является официальным источником",
+          "sort_order": 1,
+          "code": "src_demo_expired_1"
+        }
+      ],
+      "rule_groups": [],
+      "status": "published",
+      "verified_at": "2026-11-29",
+      "verified_by": "Учебный пример (демонстрация статуса)",
+      "verification_status": "training",
+      "valid_from": "2020-01-01",
+      "valid_to": "2025-12-31",
+      "manual_check_required": false,
+      "manual_check_note": null,
+      "validity_confirmed": false,
+      "validity_confirmed_at": null,
+      "created_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

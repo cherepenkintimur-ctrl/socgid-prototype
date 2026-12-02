@@ -1,0 +1,171 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Analyze, test and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      build_type: ${{ steps.mode.outputs.build_type }}
+      version: ${{ steps.mode.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Validate seed (debug)
+        run: dart run tool/validate_seed.dart --debug
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Determine build mode
+        id: mode
+        shell: bash
+        run: |
+          VERSION="$(awk '/^version:/ {print $2}' pubspec.yaml | cut -d+ -f1)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            if dart run tool/validate_seed.dart --release; then
+              echo "build_type=release" >> "$GITHUB_OUTPUT"
+              echo "Release gate passed; release APK will be built."
+            else
+              echo "build_type=debug" >> "$GITHUB_OUTPUT"
+              echo "::warning::Release gate failed. Only a debug APK will be built; GitHub Release is skipped."
+            fi
+          else
+            echo "build_type=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare release signing
+        if: steps.mode.outputs.build_type == 'release'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_STORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "::error::Release signing secrets are missing: ANDROID_KEYSTORE_BASE64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=release.jks
+          EOF
+
+      - name: Build debug APK
+        if: steps.mode.outputs.build_type == 'debug'
+        run: flutter build apk --debug
+
+      - name: Build release APK
+        if: steps.mode.outputs.build_type == 'release'
+        env:
+          SOCGID_REQUIRE_RELEASE_SIGNING: 'true'
+        run: flutter build apk --release
+
+      - name: Verify release permissions
+        if: steps.mode.outputs.build_type == 'release'
+        shell: bash
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -f "$APK"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          AAPT2="$(find "$SDK/build-tools" -name aapt2 | sort -V | tail -1)"
+          test -n "$AAPT2"
+          "$AAPT2" dump permissions "$APK" > permissions.txt
+          cat permissions.txt
+          if grep -q "android.permission.INTERNET" permissions.txt; then
+            echo "::error::Release APK must not request android.permission.INTERNET."
+            exit 1
+          fi
+
+      - name: Name artifact and checksum
+        id: artifact
+        shell: bash
+        run: |
+          VERSION="${{ steps.mode.outputs.version }}"
+          if [[ "${{ steps.mode.outputs.build_type }}" == "release" ]]; then
+            SRC=build/app/outputs/flutter-apk/app-release.apk
+            NAME="SocGid-${VERSION}-android.apk"
+          else
+            SRC=build/app/outputs/flutter-apk/app-debug.apk
+            NAME="SocGid-${VERSION}-debug.apk"
+          fi
+          cp "$SRC" "$NAME"
+          sha256sum "$NAME" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          echo "apk=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: socgid-apk
+          path: |
+            ${{ steps.artifact.outputs.apk }}
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: android
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && needs.android.outputs.build_type == 'release' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: socgid-apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: СоцГид ${{ needs.android.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            SocGid-${{ needs.android.outputs.version }}-android.apk
+            SHA256SUMS.txt
