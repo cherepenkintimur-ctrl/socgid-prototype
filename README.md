@@ -76,8 +76,9 @@ keyAlias=<алиас ключа>
 storeFile=release.jks
 ```
 
-Сам keystore (`*.jks`) и `key.properties` в Git не попадают. В GitHub Actions
-ключ передаётся через секреты:
+Сам keystore (`*.jks`) и `key.properties` в Git не попадают. Сохраните
+`release.jks` и пароли в надёжном месте: потеря ключа не позволит выпускать
+обновления с той же подписью. В GitHub Actions ключ передаётся через секреты:
 
 - `ANDROID_KEYSTORE_BASE64` — keystore в Base64;
 - `ANDROID_STORE_PASSWORD` — пароль хранилища;
