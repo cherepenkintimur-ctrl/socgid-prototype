@@ -22,6 +22,16 @@ Future<SeedData> loadSeed() async {
   return SeedMapper.fromMap(json);
 }
 
+Future<Map<String, dynamic>> loadSeed100Json() async {
+  final file = File('test/fixtures/seed_100.json');
+  final decoded = jsonDecode(await file.readAsString());
+  return decoded as Map<String, dynamic>;
+}
+
+Future<SeedData> loadSeed100() async {
+  return SeedMapper.fromMap(await loadSeed100Json());
+}
+
 Measure buildMeasure({
   String code = 'test_measure',
   String title = 'Тестовая мера',

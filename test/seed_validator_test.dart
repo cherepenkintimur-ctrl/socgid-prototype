@@ -35,6 +35,22 @@ void main() {
       expect(report.warnings, hasLength(4), reason: report.toText());
     });
 
+    test('синтетический набор из 100 мер валиден', () async {
+      final json = await loadSeed100Json();
+      final report = SeedValidator.validate(
+        json,
+        today: DateTime(2026, 12, 2),
+      );
+
+      expect(report.errors, isEmpty, reason: report.toText());
+      expect(report.stats['measures'], 100);
+      expect(report.stats['sources'], 100);
+      expect(report.stats['training'], 100);
+
+      final seed = SeedMapper.fromMap(json);
+      expect(seed.measures, hasLength(100));
+    });
+
     test('release-гейт блокирует draft_seed и training', () {
       final report = SeedValidator.validate(
         seedJson,
