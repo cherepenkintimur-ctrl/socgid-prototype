@@ -70,6 +70,27 @@ void main() {
       expect(report.toText(), contains('RELEASE BLOCKED'));
     });
 
+    test('release-гейт пропускает синтетический verified seed', () {
+      final verified =
+          jsonDecode(jsonEncode(seedJson)) as Map<String, dynamic>;
+      verified['_meta']['status'] = 'verified';
+      for (final raw in verified['measures'] as List<dynamic>) {
+        final measure = raw as Map<String, dynamic>;
+        measure['verification_status'] = 'verified';
+        measure['verified_by'] = 'Тестовый проверяющий';
+      }
+
+      final report = SeedValidator.validate(
+        verified,
+        today: DateTime(2026, 12, 2),
+        release: true,
+      );
+
+      expect(report.errors, isEmpty, reason: report.toText());
+      expect(report.releaseMode, isTrue);
+      expect(report.toText(), isNot(contains('RELEASE BLOCKED')));
+    });
+
     test('seed проверяется без привязки к текущей дате запуска', () {
       final report = SeedValidator.validate(
         seedJson,
