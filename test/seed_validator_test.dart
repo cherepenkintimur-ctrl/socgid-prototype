@@ -14,25 +14,25 @@ void main() {
       seedJson = await loadSeedJson();
     });
 
-    test('учебный seed не содержит ошибок', () {
+    test('релизный seed не содержит ошибок', () {
       final report = SeedValidator.validate(
         seedJson,
-        today: DateTime(2026, 12, 2),
+        today: DateTime(2026, 12, 3),
       );
 
       expect(report.errors, isEmpty, reason: report.toText());
-      expect(report.metaStatus, 'draft_seed');
+      expect(report.metaStatus, 'verified');
       expect(report.metaVersion, '2.5');
       expect(report.stats['territories'], 3);
       expect(report.stats['categories'], 7);
       expect(report.stats['situations'], 6);
       expect(report.stats['documents'], 30);
-      expect(report.stats['measures'], 13);
+      expect(report.stats['measures'], 11);
       expect(report.stats['ruleGroups'], 8);
       expect(report.stats['rules'], 12);
-      expect(report.stats['sources'], 13);
-      expect(report.stats['training'], 13);
-      expect(report.warnings, hasLength(4), reason: report.toText());
+      expect(report.stats['sources'], 11);
+      expect(report.stats['training'] ?? 0, 0);
+      expect(report.warnings, hasLength(1), reason: report.toText());
     });
 
     test('синтетический набор из 100 мер валиден', () async {
@@ -52,9 +52,17 @@ void main() {
     });
 
     test('release-гейт блокирует draft_seed и training', () {
+      final draft = jsonDecode(jsonEncode(seedJson)) as Map<String, dynamic>;
+      draft['_meta']['status'] = 'draft_seed';
+      for (final raw in draft['measures'] as List<dynamic>) {
+        final measure = raw as Map<String, dynamic>;
+        measure['verification_status'] = 'training';
+        measure['verified_by'] = 'Учебный пример (не проверено)';
+      }
+
       final report = SeedValidator.validate(
-        seedJson,
-        today: DateTime(2026, 12, 2),
+        draft,
+        today: DateTime(2026, 12, 3),
         release: true,
       );
 
@@ -82,7 +90,7 @@ void main() {
 
       final report = SeedValidator.validate(
         verified,
-        today: DateTime(2026, 12, 2),
+        today: DateTime(2026, 12, 3),
         release: true,
       );
 
@@ -105,13 +113,13 @@ void main() {
       final seed = await loadSeed();
 
       expect(seed.meta.version, '2.5');
-      expect(seed.meta.isDraftSeed, isTrue);
+      expect(seed.meta.isDraftSeed, isFalse);
       expect(seed.territories, hasLength(3));
       expect(seed.categories, hasLength(7));
       expect(seed.situations, hasLength(6));
       expect(seed.documents, hasLength(30));
-      expect(seed.measures, hasLength(13));
-      expect(seed.allSources, hasLength(13));
+      expect(seed.measures, hasLength(11));
+      expect(seed.allSources, hasLength(11));
 
       final childBenefit = seed.measureByCode['child_benefit'];
       expect(childBenefit, isNotNull);
@@ -120,11 +128,10 @@ void main() {
       expect(childBenefit.sources, hasLength(1));
       expect(childBenefit.sources.single.isPrimary, isTrue);
       expect(childBenefit.ruleGroups, isNotEmpty);
-      expect(childBenefit.isTraining, isTrue);
+      expect(childBenefit.isTraining, isFalse);
+      expect(childBenefit.verificationStatus.code, 'verified');
 
-      final demoExpired = seed.measureByCode['demo_expired'];
-      expect(demoExpired, isNotNull);
-      expect(demoExpired!.validTo, isNotNull);
+      expect(seed.measureByCode['demo_expired'], isNull);
     });
 
     test('snake_case seed преобразуется в camelCase моделей', () {

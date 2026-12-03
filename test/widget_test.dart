@@ -38,7 +38,7 @@ void main() {
     await tester.runAsync(checklist.load);
     final session = SessionContext(
       seed: seed,
-      catalog: CatalogRepository(seed: seed, today: DateTime(2026, 12, 2)),
+      catalog: CatalogRepository(seed: seed, today: DateTime(2026, 12, 3)),
       checklist: checklist,
     );
 

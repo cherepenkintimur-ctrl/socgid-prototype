@@ -13,7 +13,7 @@ void main() {
     seed = await loadSeed();
     final catalog = CatalogRepository(
       seed: seed,
-      today: DateTime(2026, 12, 2),
+      today: DateTime(2026, 12, 3),
     );
     service = SearchService(seed: seed, catalog: catalog);
   });
