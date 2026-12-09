@@ -48,9 +48,9 @@
 3. Откройте APK и подтвердите установку.
 4. Проверьте файл по `SHA256SUMS.txt` из того же релиза.
 
-Текущий релиз — [v2.5.0](https://github.com/cherepenkintimur-ctrl/socgid-prototype/releases/tag/v2.5.0)
-от 03.12.2026: `SocGid-2.5.0-android.apk`, 57 197 694 байт, SHA-256
-`fac7af1ae79dd704e6b47a5768c13bab822bc84679327332567179f3c963e726`.
+Текущий релиз — [v2.6.0](https://github.com/cherepenkintimur-ctrl/socgid-prototype/releases/tag/v2.6.0)
+от 09.12.2026: `SocGid-2.6.0-android.apk`, 58 920 826 байт, SHA-256
+`e850617062dfe8dcf9907d94e1f520c80fe4e538b745b8af7b5e81edf74161cc`.
 
 При смене подписи между сборками предыдущую версию нужно удалить.
 Платная подпись и публикация в Google Play не используются.
