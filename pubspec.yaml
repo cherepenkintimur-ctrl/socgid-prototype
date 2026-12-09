@@ -1,7 +1,7 @@
 name: socgid
 description: "СоцГид — учебный офлайн-справочник мер социальной поддержки для Android."
 publish_to: 'none'
-version: 2.5.0+1
+version: 2.6.0+2
 
 environment:
   sdk: ^3.14.0
