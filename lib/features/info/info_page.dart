@@ -123,10 +123,14 @@ class _AboutContent extends StatelessWidget {
               children: [
                 Text('О приложении', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
-                InfoRow(label: 'Версия', value: '$appVersion ($appBuildNumber)'),
+                InfoRow(
+                  label: 'Версия',
+                  value: '$appVersion ($appBuildNumber)',
+                ),
                 InfoRow(
                   label: 'Набор данных',
-                  value: 'v${meta.version} · '
+                  value:
+                      'v${meta.version} · '
                       '${meta.isDraftSeed ? 'учебный набор' : 'проверенный набор'}',
                 ),
                 InfoRow(label: 'Регион', value: meta.region),
@@ -244,7 +248,10 @@ class _ContactsContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Официальный источник', style: theme.textTheme.titleMedium),
+                Text(
+                  'Официальный источник',
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 if (contacts.sourceUrl == null ||
                     contacts.sourceUrl!.trim().isEmpty)
@@ -261,7 +268,8 @@ class _ContactsContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
-                    onPressed: () => openExternalUrl(context, contacts.sourceUrl!),
+                    onPressed: () =>
+                        openExternalUrl(context, contacts.sourceUrl!),
                     icon: const Icon(Icons.open_in_new),
                     label: const Text('Открыть официальный сайт'),
                   ),
@@ -298,7 +306,8 @@ class _SourcesContent extends StatelessWidget {
       children: [
         const SectionHeader(
           title: 'Источники сведений',
-          subtitle: 'Ссылки, по которым проверялись меры. Доступны для копирования.',
+          subtitle:
+              'Ссылки, по которым проверялись меры. Доступны для копирования.',
         ),
         if (sources.isEmpty)
           const Text('Источники в наборе не указаны.')
@@ -324,7 +333,9 @@ class _SourceCard extends StatelessWidget {
     final session = context.watch<SessionContext>();
     final theme = Theme.of(context);
     final measures = session.seed.measures
-        .where((measure) => measure.sources.any((item) => item.code == source.code))
+        .where(
+          (measure) => measure.sources.any((item) => item.code == source.code),
+        )
         .toList();
     return Card(
       child: Padding(
@@ -409,39 +420,47 @@ class _PrivacyContent extends StatelessWidget {
         const _PrivacyBlock(
           icon: Icons.phone_android_outlined,
           title: 'Что хранится на устройстве',
-          text: 'Только отметки чек-листа: коды документов и значения '
-              '«есть», «нет», «не уверен». Они лежат в служебной папке '
-              'приложения и не покидают устройство.',
+          text:
+              'Отметки чек-листа, необязательный локальный профиль '
+              '(обращение и ответы для подбора), записи о заявлениях, '
+              'напоминания и импортированный JSON-набор. Всё лежит в служебной '
+              'папке приложения и не покидает устройство.',
         ),
         const Gap(10),
         const _PrivacyBlock(
           icon: Icons.block_outlined,
-          title: 'Что не сохраняется',
-          text: 'Ответы подбора, поисковые запросы, ФИО, адрес, телефон, '
-              'СНИЛС, сведения о доходах и другие персональные данные. '
-              'Ответы подбора используются только в памяти во время сеанса.',
+          title: 'Что не запрашивается',
+          text:
+              'ФИО, СНИЛС, адрес, телефон, сведения о доходах и документы. '
+              'Не вводите их в заметки к заявлениям и напоминаниям. '
+              'Поисковые запросы не сохраняются.',
         ),
         const Gap(10),
         const _PrivacyBlock(
           icon: Icons.cloud_off_outlined,
           title: 'Передача данных',
-          text: 'Приложение не отправляет данные в КСЗН и не использует '
+          text:
+              'Приложение не отправляет данные в КСЗН и не использует '
               'аналитику, рекламу или внешние профили. Интернет нужен только '
-              'для открытия официального источника по кнопке.',
+              'для открытия официального источника или карты по кнопке.',
         ),
         const Gap(10),
         const _PrivacyBlock(
           icon: Icons.backup_outlined,
           title: 'Резервное копирование',
-          text: 'Android Auto Backup отключён в сборке. Отметки не попадают '
-              'в облачную резервную копию. При удалении приложения они удаляются.',
+          text:
+              'Android Auto Backup отключён в сборке. Локальные файлы '
+              'не попадают в облачную резервную копию. При удалении приложения '
+              'они удаляются.',
         ),
         const Gap(10),
         const _PrivacyBlock(
           icon: Icons.delete_outline,
-          title: 'Как удалить отметки',
-          text: 'В чек-листе меры нажмите «Сбросить отметки». Чтобы удалить все '
-              'отметки сразу, используйте кнопку ниже.',
+          title: 'Как удалить данные',
+          text:
+              'Профиль, заявления и напоминания удаляются в своих разделах. '
+              'Пользовательский набор данных сбрасывается в «Обновлении данных». '
+              'Кнопка ниже удаляет все отметки чек-листа.',
         ),
         const Gap(16),
         const _ClearAllButton(),
@@ -505,7 +524,9 @@ class _ClearAllButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final checklist = context.watch<ChecklistService>();
     return OutlinedButton.icon(
-      onPressed: checklist.loading ? null : () => _confirmClear(context, checklist),
+      onPressed: checklist.loading
+          ? null
+          : () => _confirmClear(context, checklist),
       icon: const Icon(Icons.delete_sweep_outlined),
       label: const Text('Удалить все отметки'),
     );
@@ -579,12 +600,14 @@ class _InstallContent extends StatelessWidget {
                 const SizedBox(height: 8),
                 const _NumberedStep(
                   number: 1,
-                  text: 'Скачайте файл SocGid-$appVersion-android.apk '
+                  text:
+                      'Скачайте файл SocGid-$appVersion-android.apk '
                       'из GitHub Releases.',
                 ),
                 const _NumberedStep(
                   number: 2,
-                  text: 'При необходимости разрешите установку из этого '
+                  text:
+                      'При необходимости разрешите установку из этого '
                       'источника в настройках Android.',
                 ),
                 const _NumberedStep(
@@ -617,13 +640,26 @@ class _InstallContent extends StatelessWidget {
               children: [
                 Text('Требования', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
-                const InfoRow(label: 'Платформа', value: 'Android 7.0+ (API 24+)'),
-                const InfoRow(label: 'Экран', value: 'Телефон, книжная ориентация'),
-                const InfoRow(label: 'Интернет', value: 'Не требуется для основных функций'),
-                InfoRow(label: 'Версия приложения', value: '$appVersion ($appBuildNumber)'),
+                const InfoRow(
+                  label: 'Платформа',
+                  value: 'Android 7.0+ (API 24+)',
+                ),
+                const InfoRow(
+                  label: 'Экран',
+                  value: 'Телефон, книжная ориентация',
+                ),
+                const InfoRow(
+                  label: 'Интернет',
+                  value: 'Не требуется для основных функций',
+                ),
+                InfoRow(
+                  label: 'Версия приложения',
+                  value: '$appVersion ($appBuildNumber)',
+                ),
                 InfoRow(
                   label: 'Размер данных',
-                  value: '${measuresCount(context.watch<SessionContext>().seed.measures.length)}, '
+                  value:
+                      '${measuresCount(context.watch<SessionContext>().seed.measures.length)}, '
                       '${documentsCount(context.watch<SessionContext>().seed.documents.length)}',
                 ),
               ],
@@ -677,9 +713,7 @@ class _NumberedStep extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: Text(text, style: theme.textTheme.bodyMedium),
-          ),
+          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
         ],
       ),
     );

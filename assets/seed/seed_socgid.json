@@ -10,11 +10,11 @@
       "Черепенькин Тимур Антонович",
       "Ударцев Степан"
     ],
-    "schema": "Связи: SituationMeasure, MeasureDocument, MeasureSource. В денормализованном seed источник содержит Source.code, а MeasureSource представлен полями is_primary и sort_order. RuleGroup.code уникален; Rule.group_code ссылается на него. Поле territory — Territory.code. `_meta.contacts` — минимальный блок контактов КСЗН. Календарные даты — YYYY-MM-DD, служебные метки — ISO 8601 UTC.",
+    "schema": "Связи: SituationMeasure, MeasureDocument, MeasureSource. В денормализованном seed источник содержит Source.code, а MeasureSource представлен полями is_primary и sort_order. RuleGroup.code уникален; Rule.group_code ссылается на него. Поле territory — Territory.code. `_meta.contacts` — минимальный блок контактов КСЗН. Раздел `authorities` — справочник организаций с координатами; `aliases` связывает организацию со строкой Measure.authority. Календарные даты — YYYY-MM-DD, служебные метки — ISO 8601 UTC.",
     "verification_note": "`_meta.status=verified`: сведения проверены участниками проекта по официальным источникам; сотрудники КСЗН как проверяющие не указаны. `verified_at` — дата проверки. `validity_confirmed=true` подтверждает действие меры при отсутствии дат начала и окончания; официальное подтверждение КСЗН не проводилось. `manual_check_required=false` означает, что обязательных ручных проверок перед публикацией не осталось.",
     "demo_note": "Демонстрационные записи demo_archived и demo_expired в релизный seed не входят.",
     "publication_rule": "published: status=published, verification_status=verified, verified_at и verified_by заполнены, validity_confirmed_at обязателен при validity_confirmed; training допустим только при meta.status=draft_seed",
-    "updated_at": "2026-12-03T12:00:00Z",
+    "updated_at": "2026-12-07T12:00:00Z",
     "rule_count": 12,
     "group_count": 8,
     "measure_count": 11,
@@ -286,6 +286,117 @@
       "code": "other_documents",
       "name": "Иные документы по запросу",
       "description": "Документы, которые могут потребоваться в зависимости от ситуации."
+    }
+  ],
+  "authorities": [
+    {
+      "code": "ksz-topki",
+      "name": "Комитет социальной защиты населения администрации Топкинского муниципального округа",
+      "short_name": "КСЗН Топкинского округа",
+      "kind": "kszn",
+      "territory": "42-topki",
+      "address": "652300, Кемеровская область — Кузбасс, г. Топки, ул. Комсомольская, д. 1",
+      "phone": "8 (38454) 3-69-28",
+      "email": "kszn-topki@yandex.ru",
+      "website": "https://admtmo.ru/sfery-deyatelnosti/sotszashchita/",
+      "hours": "Пн–пт 8:00–17:00, обед 12:00–13:00; пятница — не приёмный день. Запись на приём по телефону.",
+      "latitude": 55.2776532,
+      "longitude": 85.617253,
+      "coordinates_note": "Координаты здания по адресу; вход уточняйте на месте.",
+      "source_url": "https://admtmo.ru/sfery-deyatelnosti/sotszashchita/",
+      "accessed_at": "2026-12-07",
+      "sort_order": 1,
+      "aliases": [
+        "КСЗН Топкинского муниципального округа",
+        "КСЗН"
+      ]
+    },
+    {
+      "code": "mfc-topki",
+      "name": "МАУ «Многофункциональный центр предоставления государственных и муниципальных услуг Топкинского муниципального района»",
+      "short_name": "МФЦ «Мои документы»",
+      "kind": "mfc",
+      "territory": "42-topki",
+      "address": "652303, Кемеровская область — Кузбасс, г. Топки, ул. Луначарского, д. 2А",
+      "phone": "8 (38454) 36-555",
+      "email": "",
+      "website": "https://umfc42.ru",
+      "hours": "Пн, вт, чт, пт 8:00–18:00; ср 8:00–20:00; сб 9:00–13:00; вс — выходной.",
+      "latitude": 55.2810468,
+      "longitude": 85.6284913,
+      "coordinates_note": "Координаты здания по адресу; уточните вход и запись перед визитом.",
+      "source_url": "https://mfcweb.ru/mfts-topki/",
+      "accessed_at": "2026-12-07",
+      "sort_order": 2,
+      "aliases": [
+        "МФЦ",
+        "МФЦ «Мои документы»"
+      ]
+    },
+    {
+      "code": "sfr-topki",
+      "name": "Клиентская служба (на правах отдела) Отделения СФР по Кемеровской области — Кузбассу в г. Топки",
+      "short_name": "СФР, клиентская служба",
+      "kind": "sfr",
+      "territory": "42-topki",
+      "address": "652303, Кемеровская область — Кузбасс, г. Топки, ул. Революции, д. 8",
+      "phone": "8-800-100-00-01",
+      "email": "info@42.sfr.gov.ru",
+      "website": "https://sfr.gov.ru/branches/kuzbass/",
+      "hours": "Пн–чт 8:30–17:30, пт 8:30–16:30; сб, вс — выходные.",
+      "latitude": 55.2819201,
+      "longitude": 85.6263624,
+      "coordinates_note": "Координаты здания по адресу; приём ведёт клиентская служба.",
+      "source_url": "https://admtmo.ru/sfery-deyatelnosti/pensionnyy-fond/kontakty/",
+      "accessed_at": "2026-12-07",
+      "sort_order": 3,
+      "aliases": [
+        "Социальный фонд России (СФР)",
+        "СФР"
+      ]
+    },
+    {
+      "code": "kcson-topki",
+      "name": "МБУ «Топкинский комплексный центр социального обслуживания»",
+      "short_name": "Топкинский КЦСОН",
+      "kind": "kcson",
+      "territory": "42-topki",
+      "address": "652300, Кемеровская область — Кузбасс, г. Топки, ул. Комсомольская, д. 1; ул. Топкинская, д. 67",
+      "phone": "8 (38454) 3-69-89",
+      "email": "",
+      "website": "https://cso-topki.kmr.socinfo.ru/",
+      "hours": "Уточняйте по телефону приёмной.",
+      "latitude": 55.277638,
+      "longitude": 85.617121,
+      "coordinates_note": "Координаты основного здания на ул. Комсомольской, 1.",
+      "source_url": "https://cso-topki.kmr.socinfo.ru/contacts",
+      "accessed_at": "2026-12-07",
+      "sort_order": 4,
+      "aliases": [
+        "МБУ «Топкинский комплексный центр социального обслуживания»",
+        "Топкинский КЦСОН"
+      ]
+    },
+    {
+      "code": "adm-topki",
+      "name": "Администрация Топкинского муниципального округа",
+      "short_name": "Администрация округа",
+      "kind": "administration",
+      "territory": "42-topki",
+      "address": "652300, Кемеровская область — Кузбасс, г. Топки, ул. Луначарского, д. 21",
+      "phone": "8 (38454) 4-56-64",
+      "email": "",
+      "website": "https://admtmo.ru",
+      "hours": "Пн–пт 8:00–17:00, обед 12:00–13:00; сб, вс — выходные.",
+      "latitude": 55.2753656,
+      "longitude": 85.6219341,
+      "coordinates_note": "Координаты здания администрации по адресу.",
+      "source_url": "https://admtmo.ru/contacts/",
+      "accessed_at": "2026-12-07",
+      "sort_order": 5,
+      "aliases": [
+        "Администрация Топкинского муниципального округа"
+      ]
     }
   ],
   "measures": [

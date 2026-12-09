@@ -70,9 +70,11 @@ class ChecklistPage extends StatelessWidget {
                     state.isComplete
                         ? 'Все документы отмечены. Проверьте сроки действия.'
                         : 'Отмечено «Есть»: ${state.haveCount}. '
-                            'Осталось: ${state.total - state.haveCount}.',
+                              'Осталось: ${state.total - state.haveCount}.',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: state.isComplete ? scheme.primary : scheme.onSurfaceVariant,
+                      color: state.isComplete
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -102,7 +104,8 @@ class ChecklistPage extends StatelessWidget {
               _ChecklistDocumentCard(
                 measureCode: measure.code,
                 documentCode: link.documentCode,
-                documentName: session.seed.documentByCode[link.documentCode]?.name ??
+                documentName:
+                    session.seed.documentByCode[link.documentCode]?.name ??
                     link.documentCode,
                 documentDescription:
                     session.seed.documentByCode[link.documentCode]?.description,
@@ -134,11 +137,11 @@ class ChecklistPage extends StatelessWidget {
                   onPressed: measure.documents.isEmpty
                       ? null
                       : () => PrintService.printChecklist(
-                            context,
-                            measure: measure,
-                            seed: session.seed,
-                            checklist: state,
-                          ),
+                          context,
+                          measure: measure,
+                          seed: session.seed,
+                          checklist: state,
+                        ),
                   icon: const Icon(Icons.print_outlined),
                   label: const Text('Печать'),
                 ),
@@ -349,9 +352,8 @@ class _ErrorBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onErrorContainer,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: scheme.onErrorContainer),
             ),
           ),
           IconButton(

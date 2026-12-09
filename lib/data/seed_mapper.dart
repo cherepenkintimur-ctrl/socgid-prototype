@@ -1,5 +1,6 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
+import 'models/authority.dart';
 import 'models/category.dart';
 import 'models/document.dart';
 import 'models/enums.dart';
@@ -55,6 +56,12 @@ class SeedMapper {
       'seed',
       (item, path) => _parseMeasure(item, path),
     );
+    final authorities = _parseOptionalList(
+      json,
+      'authorities',
+      'seed',
+      (item, path) => _parseAuthority(item, path),
+    );
 
     return SeedData(
       meta: meta,
@@ -63,6 +70,7 @@ class SeedMapper {
       situations: situations,
       documents: documents,
       measures: measures,
+      authorities: authorities,
     );
   }
 
@@ -138,6 +146,28 @@ class SeedMapper {
     );
   }
 
+  static Authority _parseAuthority(Map<String, dynamic> json, String path) {
+    return Authority(
+      code: _requiredString(json, 'code', path),
+      name: _requiredString(json, 'name', path),
+      shortName: _requiredString(json, 'short_name', path),
+      kind: AuthorityKind.fromCode(_optionalString(json, 'kind', path)),
+      territoryCode: _requiredString(json, 'territory', path),
+      address: _requiredString(json, 'address', path),
+      phone: _stringOrEmpty(json, 'phone', path),
+      email: _stringOrEmpty(json, 'email', path),
+      website: _stringOrEmpty(json, 'website', path),
+      hours: _requiredString(json, 'hours', path),
+      latitude: _requiredDouble(json, 'latitude', path),
+      longitude: _requiredDouble(json, 'longitude', path),
+      coordinatesNote: _requiredString(json, 'coordinates_note', path),
+      sourceUrl: _optionalString(json, 'source_url', path),
+      accessedAt: _optionalCalendarDate(json, 'accessed_at', path),
+      sortOrder: _requiredInt(json, 'sort_order', path),
+      aliases: _stringListOrEmpty(json, 'aliases', path),
+    );
+  }
+
   static Measure _parseMeasure(Map<String, dynamic> json, String path) {
     final situations = _parseObjectList<SituationLink>(
       json,
@@ -186,15 +216,21 @@ class SeedMapper {
       status: _requiredMeasureStatus(json, 'status', path),
       verifiedAt: _optionalCalendarDate(json, 'verified_at', path),
       verifiedBy: _optionalString(json, 'verified_by', path),
-      verificationStatus:
-          _requiredVerificationStatus(json, 'verification_status', path),
+      verificationStatus: _requiredVerificationStatus(
+        json,
+        'verification_status',
+        path,
+      ),
       validFrom: _optionalCalendarDate(json, 'valid_from', path),
       validTo: _optionalCalendarDate(json, 'valid_to', path),
       manualCheckRequired: _requiredBool(json, 'manual_check_required', path),
       manualCheckNote: _optionalString(json, 'manual_check_note', path),
       validityConfirmed: _requiredBool(json, 'validity_confirmed', path),
-      validityConfirmedAt:
-          _optionalCalendarDate(json, 'validity_confirmed_at', path),
+      validityConfirmedAt: _optionalCalendarDate(
+        json,
+        'validity_confirmed_at',
+        path,
+      ),
       createdAt: _requiredIsoUtc(json, 'created_at', path),
       updatedAt: _requiredIsoUtc(json, 'updated_at', path),
     );
@@ -300,6 +336,19 @@ class SeedMapper {
     return result;
   }
 
+  /// Необязательный список объектов: отсутствие ключа означает пустой список.
+  static List<T> _parseOptionalList<T>(
+    Map<String, dynamic> json,
+    String key,
+    String path,
+    T Function(Map<String, dynamic> item, String itemPath) parse,
+  ) {
+    if (!json.containsKey(key) || json[key] == null) {
+      return const [];
+    }
+    return _parseList(json, key, path, parse);
+  }
+
   static List<Map<String, dynamic>> _requiredMapList(
     Map<String, dynamic> json,
     String key,
@@ -374,16 +423,24 @@ class SeedMapper {
     return value;
   }
 
-  static int _requiredInt(
-    Map<String, dynamic> json,
-    String key,
-    String path,
-  ) {
+  static int _requiredInt(Map<String, dynamic> json, String key, String path) {
     final value = json[key];
     if (value is! int) {
       throw FormatException('$path/$key: ожидалось целое число.');
     }
     return value;
+  }
+
+  static double _requiredDouble(
+    Map<String, dynamic> json,
+    String key,
+    String path,
+  ) {
+    final value = json[key];
+    if (value is num) {
+      return value.toDouble();
+    }
+    throw FormatException('$path/$key: ожидалось число.');
   }
 
   static bool _requiredBool(
@@ -404,6 +461,21 @@ class SeedMapper {
     String path,
   ) {
     final value = json[key];
+    if (value is! List || value.any((item) => item is! String)) {
+      throw FormatException('$path/$key: ожидался массив строк.');
+    }
+    return value.cast<String>();
+  }
+
+  static List<String> _stringListOrEmpty(
+    Map<String, dynamic> json,
+    String key,
+    String path,
+  ) {
+    final value = json[key];
+    if (value == null) {
+      return const [];
+    }
     if (value is! List || value.any((item) => item is! String)) {
       throw FormatException('$path/$key: ожидался массив строк.');
     }

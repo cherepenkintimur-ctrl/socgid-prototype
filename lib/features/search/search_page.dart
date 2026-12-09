@@ -90,7 +90,8 @@ class _SearchPageState extends State<SearchPage> {
           else if (results.isEmpty)
             EmptyState(
               title: 'Ничего не найдено',
-              message: 'Попробуйте другое слово или посмотрите каталог мер. '
+              message:
+                  'Попробуйте другое слово или посмотрите каталог мер. '
                   'Например: «пособие», «ЖКУ», «пенсия», «документы».',
               icon: Icons.search_off_outlined,
               action: OutlinedButton.icon(
@@ -109,7 +110,9 @@ class _SearchPageState extends State<SearchPage> {
                   ),
                 ),
                 Text(
-                  session.catalog.territoryPolicy.labelFor(session.territoryCode),
+                  session.catalog.territoryPolicy.labelFor(
+                    session.territoryCode,
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -120,8 +123,12 @@ class _SearchPageState extends State<SearchPage> {
             for (final result in results) ...[
               MeasureCard(
                 measure: result.measure,
-                publication: session.catalog.publicationFilter.check(result.measure),
-                categoryName: session.catalog.categoryName(result.measure.categoryCode),
+                publication: session.catalog.publicationFilter.check(
+                  result.measure,
+                ),
+                categoryName: session.catalog.categoryName(
+                  result.measure.categoryCode,
+                ),
                 levelLabel: session.catalog.levelLabel(result.measure.level),
                 relevanceNote: 'Совпадение: ${result.matchedIn}',
                 onTap: () => AppNavigator.openMeasure(

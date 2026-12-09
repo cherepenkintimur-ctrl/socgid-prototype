@@ -20,7 +20,8 @@ class PublicationCheck {
   final String? badge;
 
   bool get canUseActions =>
-      state == MeasureAccessState.visible || state == MeasureAccessState.training;
+      state == MeasureAccessState.visible ||
+      state == MeasureAccessState.training;
 
   bool get isBlocked => !canUseActions;
 
@@ -29,10 +30,7 @@ class PublicationCheck {
 
 /// Единое правило публикации для каталога, ситуаций, подбора и поиска.
 class PublicationFilter {
-  const PublicationFilter({
-    required this.seedStatus,
-    required this.today,
-  });
+  const PublicationFilter({required this.seedStatus, required this.today});
 
   final SeedStatus seedStatus;
   final DateTime today;

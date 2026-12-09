@@ -163,6 +163,7 @@ enum BeneficiaryCategory {
   none('none', 'Нет льготной категории'),
   disabled('disabled', 'Инвалидность'),
   veteran('veteran', 'Ветеран'),
+  pensioner('pensioner', 'Пенсионер'),
   largeFamily('large_family', 'Многодетная семья'),
   militaryFamily('military_family', 'Семья военнослужащего'),
   other('other', 'Другая категория');

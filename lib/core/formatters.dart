@@ -10,7 +10,8 @@ String formatDate(DateTime? date) {
   return '$day.$month.${date.year}';
 }
 
-String formatDateOrDash(DateTime? date) => date == null ? '—' : formatDate(date);
+String formatDateOrDash(DateTime? date) =>
+    date == null ? '—' : formatDate(date);
 
 String formatDateIso(DateTime date) {
   final month = date.month.toString().padLeft(2, '0');
@@ -45,6 +46,8 @@ String pluralize(int count, String one, String few, String many) {
 
 String measuresCount(int count) => pluralize(count, 'мера', 'меры', 'мер');
 
-String documentsCount(int count) => pluralize(count, 'документ', 'документа', 'документов');
+String documentsCount(int count) =>
+    pluralize(count, 'документ', 'документа', 'документов');
 
-String normalizeSpaces(String value) => value.replaceAll(RegExp(r'\s+'), ' ').trim();
+String normalizeSpaces(String value) =>
+    value.replaceAll(RegExp(r'\s+'), ' ').trim();

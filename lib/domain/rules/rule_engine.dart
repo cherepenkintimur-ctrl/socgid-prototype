@@ -17,10 +17,10 @@ class RuleOutcome {
   final String explanation;
 
   String get resultLabel => switch (result) {
-        TriState.yes => 'выполняется',
-        TriState.no => 'не выполняется',
-        TriState.unknown => 'недостаточно данных',
-      };
+    TriState.yes => 'выполняется',
+    TriState.no => 'не выполняется',
+    TriState.unknown => 'недостаточно данных',
+  };
 }
 
 /// Результат группы условий.
@@ -38,10 +38,7 @@ class GroupOutcome {
 
 /// Результат вычисления всех групп меры.
 class RuleEvaluation {
-  const RuleEvaluation({
-    required this.result,
-    required this.groups,
-  });
+  const RuleEvaluation({required this.result, required this.groups});
 
   final TriState result;
   final List<GroupOutcome> groups;

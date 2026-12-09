@@ -29,12 +29,17 @@ class SeedValidationReport {
       ..writeln(
         'territories=${stats['territories']} categories=${stats['categories']} '
         'situations=${stats['situations']} documents=${stats['documents']} '
-        'measures=${stats['measures']} rule_groups=${stats['ruleGroups']} '
+        'measures=${stats['measures']} authorities=${stats['authorities'] ?? 0} '
+        'rule_groups=${stats['ruleGroups']} '
         'rules=${stats['rules']} sources=${stats['sources']}',
       )
-      ..writeln('meta version=${metaVersion ?? '?'} status=${metaStatus ?? '?'}')
-      ..writeln('published=${stats['published']} training=${stats['training']} '
-          'manual-check=${stats['manualCheck']} income-dependent=${stats['incomeDependent']}');
+      ..writeln(
+        'meta version=${metaVersion ?? '?'} status=${metaStatus ?? '?'}',
+      )
+      ..writeln(
+        'published=${stats['published']} training=${stats['training']} '
+        'manual-check=${stats['manualCheck']} income-dependent=${stats['incomeDependent']}',
+      );
 
     if (warnings.isNotEmpty) {
       buffer
@@ -101,6 +106,7 @@ class _Validator {
   Map<String, Map<String, dynamic>> situations = {};
   Map<String, Map<String, dynamic>> documents = {};
   Map<String, Map<String, dynamic>> measures = {};
+  Map<String, Map<String, dynamic>> authorities = {};
 
   final Set<String> allSourceCodes = {};
   final Set<String> allGroupCodes = {};
@@ -133,18 +139,23 @@ class _Validator {
         _error('top-level $key must be a list');
       }
     }
+    if (data['authorities'] != null && data['authorities'] is! List) {
+      _error('top-level authorities must be a list');
+    }
 
     territories = _indexByCode(data['territories'], 'territory');
     categories = _indexByCode(data['categories'], 'category');
     situations = _indexByCode(data['situations'], 'situation');
     documents = _indexByCode(data['documents'], 'document');
     measures = _indexByCode(data['measures'], 'measure');
+    authorities = _indexByCode(data['authorities'], 'authority');
 
     stats['territories'] = territories.length;
     stats['categories'] = categories.length;
     stats['situations'] = situations.length;
     stats['documents'] = documents.length;
     stats['measures'] = measures.length;
+    stats['authorities'] = authorities.length;
 
     for (final code in situations.keys) {
       publishedBySituation[code] = 0;
@@ -154,6 +165,7 @@ class _Validator {
     _validateCategories();
     _validateSituations();
     _validateDocuments();
+    _validateAuthorities();
     _validateMeasures();
     _validateCrossEntityCodes();
     _validateDemoMeasures();
@@ -169,7 +181,9 @@ class _Validator {
       errors: List.unmodifiable(errors),
       warnings: List.unmodifiable(warnings),
       stats: Map.unmodifiable(stats),
-      metaVersion: _string(data['_meta'] is Map ? (data['_meta'] as Map)['version'] : null),
+      metaVersion: _string(
+        data['_meta'] is Map ? (data['_meta'] as Map)['version'] : null,
+      ),
       metaStatus: metaStatus,
       releaseMode: release,
     );
@@ -236,6 +250,65 @@ class _Validator {
       final code = entry.key;
       if (!_nonEmpty(entry.value['name'])) {
         _error('document $code: empty name');
+      }
+    }
+  }
+
+  void _validateAuthorities() {
+    const kinds = {'kszn', 'mfc', 'sfr', 'kcson', 'administration', 'other'};
+    for (final entry in authorities.entries) {
+      final code = entry.key;
+      final item = entry.value;
+      if (!_nonEmpty(item['name'])) {
+        _error('authority $code: empty name');
+      }
+      if (!_nonEmpty(item['short_name'])) {
+        _error('authority $code: empty short_name');
+      }
+      final kind = item['kind'];
+      if (kind is! String || !kinds.contains(kind)) {
+        _error('authority $code: bad kind ${_quote(kind)}');
+      }
+      final territory = item['territory'];
+      if (territory is! String || !territories.containsKey(territory)) {
+        _error('authority $code: unknown territory ${_quote(territory)}');
+      }
+      if (!_nonEmpty(item['address'])) {
+        _error('authority $code: empty address');
+      }
+      if (!_nonEmpty(item['hours'])) {
+        _warning('authority $code: empty hours');
+      }
+      if (!_isInt(item['sort_order'])) {
+        _error('authority $code: sort_order must be integer');
+      }
+      final latitude = item['latitude'];
+      final longitude = item['longitude'];
+      if (latitude is! num || latitude < -90 || latitude > 90) {
+        _error('authority $code: latitude must be a number from -90 to 90');
+      }
+      if (longitude is! num || longitude < -180 || longitude > 180) {
+        _error('authority $code: longitude must be a number from -180 to 180');
+      }
+      if (!_nonEmpty(item['coordinates_note'])) {
+        _warning('authority $code: empty coordinates_note');
+      }
+      if (item['aliases'] != null) {
+        final aliases = item['aliases'];
+        if (aliases is! List || aliases.any((alias) => !_nonEmpty(alias))) {
+          _error(
+            'authority $code: aliases must be a list of non-empty strings',
+          );
+        }
+      }
+      for (final field in const ['source_url', 'website']) {
+        final value = item[field];
+        if (value != null && !_nonEmpty(value)) {
+          _warning('authority $code: empty $field');
+        }
+      }
+      if (item['accessed_at'] != null) {
+        _parseCalendarField(item['accessed_at'], 'authority $code/accessed_at');
       }
     }
   }
@@ -334,7 +407,9 @@ class _Validator {
       }
       final order = link['sort_order'];
       if (!_isInt(order)) {
-        _error('$code/${_quote(situationCode)}: situation sort_order must be integer');
+        _error(
+          '$code/${_quote(situationCode)}: situation sort_order must be integer',
+        );
       } else if (!orders.add(order as int)) {
         _error('$code: duplicate situation sort_order $order');
       }
@@ -369,7 +444,9 @@ class _Validator {
       }
       final copies = link['copies'];
       if (!_isInt(copies) || (copies as int) < 1) {
-        _error('$code/${_quote(documentCode)}: copies must be positive integer');
+        _error(
+          '$code/${_quote(documentCode)}: copies must be positive integer',
+        );
       }
       if (!link.containsKey('validity_text')) {
         _error('$code/${_quote(documentCode)}: validity_text missing');
@@ -378,7 +455,9 @@ class _Validator {
       }
       final order = link['sort_order'];
       if (!_isInt(order)) {
-        _error('$code/${_quote(documentCode)}: document sort_order must be integer');
+        _error(
+          '$code/${_quote(documentCode)}: document sort_order must be integer',
+        );
       } else if (!orders.add(order as int)) {
         _error('$code: duplicate document sort_order $order');
       }
@@ -467,7 +546,9 @@ class _Validator {
         _error('$code: duplicate RuleGroup.code ${_quote(codeValue)}');
       }
       if (!allGroupCodes.add(codeValue)) {
-        _error('duplicate RuleGroup.code across measures: ${_quote(codeValue)}');
+        _error(
+          'duplicate RuleGroup.code across measures: ${_quote(codeValue)}',
+        );
       }
       if (group['operator'] != 'AND' && group['operator'] != 'OR') {
         _error('$code/$codeValue: bad operator ${_quote(group['operator'])}');
@@ -504,12 +585,7 @@ class _Validator {
           }
           if (validField && validOp) {
             _validateRuleOperator(codeValue, field, op);
-            _validateRuleValue(
-              codeValue,
-              field,
-              op,
-              rule['value'],
-            );
+            _validateRuleValue(codeValue, field, op, rule['value']);
           }
           if (rule['group_code'] != codeValue) {
             _error('$code/$codeValue: Rule.group_code mismatch');
@@ -542,7 +618,12 @@ class _Validator {
     }
   }
 
-  void _validateRuleValue(String groupCode, String field, String op, Object? value) {
+  void _validateRuleValue(
+    String groupCode,
+    String field,
+    String op,
+    Object? value,
+  ) {
     final isListOp = op == 'in' || op == 'not_in';
     if (field == 'children_count') {
       if (isListOp) {
@@ -566,7 +647,9 @@ class _Validator {
       return;
     }
 
-    final allowed = field == 'age_group' ? ageGroupCodes : beneficiaryCategoryCodes;
+    final allowed = field == 'age_group'
+        ? ageGroupCodes
+        : beneficiaryCategoryCodes;
     if (isListOp) {
       if (value is! List || value.isEmpty) {
         _error('$groupCode: $op requires a non-empty list');
@@ -593,7 +676,8 @@ class _Validator {
     int primaryCount,
   ) {
     final status = measure['status'];
-    if (status is! String || !const {'draft', 'published', 'archived'}.contains(status)) {
+    if (status is! String ||
+        !const {'draft', 'published', 'archived'}.contains(status)) {
       _error('$code: bad status ${_quote(status)}');
       return;
     }
@@ -619,7 +703,8 @@ class _Validator {
         _error('$code: published without exactly one primary source');
       }
       final validityConfirmed = measure['validity_confirmed'] == true;
-      final hasNullDate = measure['valid_from'] == null || measure['valid_to'] == null;
+      final hasNullDate =
+          measure['valid_from'] == null || measure['valid_to'] == null;
       if (hasNullDate && !validityConfirmed) {
         _error('$code: published with NULL date without validity_confirmed');
       }
@@ -675,8 +760,10 @@ class _Validator {
   }
 
   void _validateMeasureDates(String code, Map<String, dynamic> measure) {
-    final validityConfirmedAt =
-        _parseCalendarField(measure['validity_confirmed_at'], '$code/validity_confirmed_at');
+    final validityConfirmedAt = _parseCalendarField(
+      measure['validity_confirmed_at'],
+      '$code/validity_confirmed_at',
+    );
     if (measure['validity_confirmed'] == true) {
       if (validityConfirmedAt == null) {
         _error('$code: validity_confirmed without validity_confirmed_at');
@@ -686,12 +773,20 @@ class _Validator {
         _warning('$code: validity confirmation older than 12 months');
       }
     } else if (validityConfirmedAt != null) {
-      _warning('$code: validity_confirmed_at set while validity_confirmed=false');
+      _warning(
+        '$code: validity_confirmed_at set while validity_confirmed=false',
+      );
     }
 
-    final validFrom = _parseCalendarField(measure['valid_from'], '$code/valid_from');
+    final validFrom = _parseCalendarField(
+      measure['valid_from'],
+      '$code/valid_from',
+    );
     final validTo = _parseCalendarField(measure['valid_to'], '$code/valid_to');
-    final verifiedAt = _parseCalendarField(measure['verified_at'], '$code/verified_at');
+    final verifiedAt = _parseCalendarField(
+      measure['verified_at'],
+      '$code/verified_at',
+    );
     if (validFrom != null && validTo != null && validFrom.isAfter(validTo)) {
       _error('$code: valid_from > valid_to');
     }
@@ -709,7 +804,9 @@ class _Validator {
         _warning('$code: manual_check_note too short to explain the check');
       }
     } else if (_nonEmpty(note)) {
-      _warning('$code: manual_check_note present while manual_check_required=false');
+      _warning(
+        '$code: manual_check_note present while manual_check_required=false',
+      );
     }
   }
 
@@ -736,7 +833,10 @@ class _Validator {
     }
     final expired = measures['demo_expired'];
     if (expired != null) {
-      final validTo = _parseCalendarField(expired['valid_to'], 'demo_expired/valid_to');
+      final validTo = _parseCalendarField(
+        expired['valid_to'],
+        'demo_expired/valid_to',
+      );
       if (expired['status'] != 'published' ||
           validTo == null ||
           !validTo.isBefore(today)) {
@@ -792,12 +892,19 @@ class _Validator {
       _error('meta.version must be ${SeedValidator.expectedVersion}');
     }
     if (metaStatus != 'draft_seed' && metaStatus != 'verified') {
-      _error('meta.status must be draft_seed or verified, got ${_quote(metaStatus)}');
+      _error(
+        'meta.status must be draft_seed or verified, got ${_quote(metaStatus)}',
+      );
     }
     _parseCalendarField(meta['created_at'], '_meta/created_at');
     _parseIsoField(meta['updated_at'], '_meta/updated_at');
 
-    for (final key in const ['measure_count', 'group_count', 'rule_count', 'source_count']) {
+    for (final key in const [
+      'measure_count',
+      'group_count',
+      'rule_count',
+      'source_count',
+    ]) {
       final actual = switch (key) {
         'measure_count' => measures.length,
         'group_count' => stats['ruleGroups'] ?? 0,
@@ -820,7 +927,8 @@ class _Validator {
         }
       }
       final hasUnconfirmed = ['phone', 'address', 'mode'].any(
-        (field) => contacts[field] is String &&
+        (field) =>
+            contacts[field] is String &&
             (contacts[field] as String).toLowerCase().contains('уточняется'),
       );
       if (hasUnconfirmed) {
@@ -830,7 +938,10 @@ class _Validator {
         _warning('meta.contacts.source_url is empty');
       }
       if (contacts['accessed_at'] != null) {
-        _parseCalendarField(contacts['accessed_at'], 'meta.contacts.accessed_at');
+        _parseCalendarField(
+          contacts['accessed_at'],
+          'meta.contacts.accessed_at',
+        );
       }
     }
   }
@@ -840,7 +951,9 @@ class _Validator {
       return;
     }
     if (metaStatus != 'verified') {
-      _error('release: _meta.status must be verified, got ${_quote(metaStatus)}');
+      _error(
+        'release: _meta.status must be verified, got ${_quote(metaStatus)}',
+      );
     }
     for (final code in trainingMeasures) {
       _error('release: training verification_status in $code');
@@ -853,7 +966,10 @@ class _Validator {
     }
   }
 
-  Map<String, Map<String, dynamic>> _indexByCode(Object? rawList, String entity) {
+  Map<String, Map<String, dynamic>> _indexByCode(
+    Object? rawList,
+    String entity,
+  ) {
     if (rawList is! List) {
       return {};
     }
@@ -903,7 +1019,9 @@ class _Validator {
     }
     final parsed = parseIsoUtc(value);
     if (parsed == null) {
-      _error('$label: expected ISO 8601 UTC YYYY-MM-DDTHH:MM:SSZ, got ${_quote(value)}');
+      _error(
+        '$label: expected ISO 8601 UTC YYYY-MM-DDTHH:MM:SSZ, got ${_quote(value)}',
+      );
     }
     return parsed;
   }
@@ -911,7 +1029,9 @@ class _Validator {
   void _checkTextCorruption(Object? value, String path) {
     if (value is String) {
       if (value.contains('???') || value.contains('\uFFFD')) {
-        _error('$path: text looks corrupted (question marks or replacement character)');
+        _error(
+          '$path: text looks corrupted (question marks or replacement character)',
+        );
       }
       return;
     }
@@ -945,6 +1065,7 @@ class _Validator {
   }
 }
 
-DateTime _dateOnly(DateTime value) => DateTime(value.year, value.month, value.day);
+DateTime _dateOnly(DateTime value) =>
+    DateTime(value.year, value.month, value.day);
 
 String? _string(Object? value) => value is String ? value : null;

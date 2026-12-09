@@ -89,22 +89,26 @@ class Measure {
   }
 
   List<Source> get sortedSources {
-    final copy = [...sources]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final copy = [...sources]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return copy;
   }
 
   List<MeasureDocument> get sortedDocuments {
-    final copy = [...documents]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final copy = [...documents]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return copy;
   }
 
   List<SituationLink> get sortedSituationLinks {
-    final copy = [...situations]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final copy = [...situations]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return copy;
   }
 
   List<RuleGroup> get sortedRuleGroups {
-    final copy = [...ruleGroups]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    final copy = [...ruleGroups]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     return copy;
   }
 
@@ -126,7 +130,8 @@ class Measure {
     return date.isBefore(oneYearBefore(today));
   }
 
-  bool get hasStaleConfirmation => validityConfirmed && validityConfirmedAt != null;
+  bool get hasStaleConfirmation =>
+      validityConfirmed && validityConfirmedAt != null;
 }
 
 /// Календарная дата, отстоящая от [today] ровно на один год назад.

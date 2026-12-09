@@ -27,8 +27,8 @@ enum ChecklistMark {
 /// Отметки по одной мере.
 class ChecklistState {
   ChecklistState([Map<String, ChecklistMark>? marks])
-      : marks = marks ?? <String, ChecklistMark>{},
-        _total = marks?.length ?? 0;
+    : marks = marks ?? <String, ChecklistMark>{},
+      _total = marks?.length ?? 0;
 
   final Map<String, ChecklistMark> marks;
   int _total;
@@ -51,9 +51,7 @@ class ChecklistState {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      for (final entry in marks.entries) entry.key: entry.value.code,
-    };
+    return {for (final entry in marks.entries) entry.key: entry.value.code};
   }
 
   static ChecklistState fromJson(Map<String, dynamic> json) {
@@ -127,7 +125,9 @@ class LocalStore {
     try {
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('Корень файла отметок должен быть объектом.');
+        throw const FormatException(
+          'Корень файла отметок должен быть объектом.',
+        );
       }
       final rawMeasures = decoded['measures'];
       if (rawMeasures is! Map<String, dynamic>) {

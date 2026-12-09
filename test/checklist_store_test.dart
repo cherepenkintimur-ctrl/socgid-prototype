@@ -23,8 +23,7 @@ void main() {
     final state = ChecklistState({
       'passport': ChecklistMark.have,
       'income': ChecklistMark.unsure,
-    })
-      ..setTotal(2);
+    })..setTotal(2);
     await store.saveChecklist({'measure': state});
 
     final loaded = await store.loadChecklist();
@@ -48,10 +47,7 @@ void main() {
     final file = File('${directory.path}/${LocalStore.checklistFileName}');
     await file.writeAsString('{broken');
 
-    expect(
-      () => store.loadChecklist(),
-      throwsA(isA<LocalStoreException>()),
-    );
+    expect(() => store.loadChecklist(), throwsA(isA<LocalStoreException>()));
   });
 
   test('неизвестные значения отметок пропускаются без падения', () async {
@@ -91,12 +87,17 @@ void main() {
       ChecklistMark.have,
     );
     expect(saved, isTrue);
-    expect(service.stateFor('measure', const ['passport', 'income']).haveCount, 1);
+    expect(
+      service.stateFor('measure', const ['passport', 'income']).haveCount,
+      1,
+    );
 
     final reloaded = ChecklistService(store);
     await reloaded.load();
     expect(
-      reloaded.stateFor('measure', const ['passport', 'income']).markFor('passport'),
+      reloaded
+          .stateFor('measure', const ['passport', 'income'])
+          .markFor('passport'),
       ChecklistMark.have,
     );
 

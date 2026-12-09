@@ -38,9 +38,9 @@ class StatusBadge extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: effectiveColor,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: effectiveColor,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

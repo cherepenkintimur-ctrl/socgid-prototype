@@ -49,9 +49,7 @@ class ContactBlock extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Контакты уточняются. Перед обращением проверьте данные на официальном сайте.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: scheme.error,
-                ),
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
               ),
             ],
           ],
@@ -92,10 +90,7 @@ class _ContactRow extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: SelectableText(
-              value,
-              style: theme.textTheme.bodyMedium,
-            ),
+            child: SelectableText(value, style: theme.textTheme.bodyMedium),
           ),
         ],
       ),

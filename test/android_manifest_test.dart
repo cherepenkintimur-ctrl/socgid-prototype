@@ -4,9 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('release-манифест не содержит INTERNET и запрещает backup', () {
-    final manifest = File(
-      'android/app/src/main/AndroidManifest.xml',
-    ).readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
 
     expect(manifest, isNot(contains('android.permission.INTERNET')));
     expect(manifest, contains('android:allowBackup="false"'));

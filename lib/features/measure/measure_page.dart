@@ -4,12 +4,18 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/router.dart';
 import '../../app/session_context.dart';
+import '../../core/dates.dart';
 import '../../core/formatters.dart';
+import '../../data/models/authority.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/measure.dart';
+import '../../data/models/reminder.dart';
 import '../../data/models/rule.dart';
 import '../../data/models/situation.dart';
 import '../../data/models/source.dart';
+import '../../domain/application_tracker.dart';
+import '../../domain/profile_service.dart';
+import '../../domain/reminder_service.dart';
 import '../../domain/rules/selection_request.dart';
 import '../../widgets/contact_block.dart';
 import '../../widgets/disclaimer_card.dart';
@@ -144,10 +150,7 @@ class _BlockedMeasurePage extends StatelessWidget {
 }
 
 class _MeasureContent extends StatelessWidget {
-  const _MeasureContent({
-    required this.measure,
-    this.fromSituationCode,
-  });
+  const _MeasureContent({required this.measure, this.fromSituationCode});
 
   final Measure measure;
   final String? fromSituationCode;
@@ -155,6 +158,8 @@ class _MeasureContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionContext>();
+    final profileService = context.watch<ProfileService>();
+    final isFavorite = profileService.profile.isFavorite(measure.code);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final publication = session.catalog.publicationFilter.check(measure);
@@ -164,20 +169,37 @@ class _MeasureContent extends StatelessWidget {
         .map((link) => session.seed.situationByCode[link.situationCode])
         .whereType<LifeSituation>()
         .toList();
-    final contextSituation =
-        fromSituationCode == null ? null : session.seed.situationByCode[fromSituationCode!];
-    final contextMismatch = contextSituation != null &&
-        !measure.situations.any((link) => link.situationCode == contextSituation.code);
+    final contextSituation = fromSituationCode == null
+        ? null
+        : session.seed.situationByCode[fromSituationCode!];
+    final contextMismatch =
+        contextSituation != null &&
+        !measure.situations.any(
+          (link) => link.situationCode == contextSituation.code,
+        );
+    final authority = session.seed.authorityForMeasure(measure);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Мера')),
+      appBar: AppBar(
+        title: const Text('Мера'),
+        actions: [
+          IconButton(
+            tooltip: isFavorite
+                ? 'Убрать из избранного'
+                : 'Добавить в избранное',
+            onPressed: () => _toggleFavorite(context, isFavorite),
+            icon: Icon(isFavorite ? Icons.star : Icons.star_border),
+          ),
+        ],
+      ),
       body: PageScrollView(
         children: [
           if (publication.state == MeasureAccessState.training)
             _NoticeBanner(
               icon: Icons.school_outlined,
               color: scheme.tertiary,
-              text: 'Учебный пример, не проверено. '
+              text:
+                  'Учебный пример, не проверено. '
                   'Не является официальной консультацией.',
             ),
           if (publication.hasStaleWarning) ...[
@@ -195,7 +217,8 @@ class _MeasureContent extends StatelessWidget {
             _NoticeBanner(
               icon: Icons.warning_amber_outlined,
               color: scheme.error,
-              text: 'Мера не относится к выбранной ситуации. '
+              text:
+                  'Мера не относится к выбранной ситуации. '
                   'Подбор по ней не будет запущен из этого контекста.',
             ),
           ],
@@ -250,12 +273,18 @@ class _MeasureContent extends StatelessWidget {
           const Gap(16),
           _Section(
             title: 'Полное описание',
-            child: Text(measure.fullDescription, style: theme.textTheme.bodyLarge),
+            child: Text(
+              measure.fullDescription,
+              style: theme.textTheme.bodyLarge,
+            ),
           ),
           const Gap(12),
           _Section(
             title: 'Кому положено',
-            child: Text(measure.whoIsEligible, style: theme.textTheme.bodyLarge),
+            child: Text(
+              measure.whoIsEligible,
+              style: theme.textTheme.bodyLarge,
+            ),
           ),
           const Gap(12),
           _Section(
@@ -309,10 +338,16 @@ class _MeasureContent extends StatelessWidget {
                       for (final link in measure.sortedDocuments)
                         _DocumentRow(
                           link: link,
-                          documentName: session.seed.documentByCode[link.documentCode]?.name ??
+                          documentName:
+                              session
+                                  .seed
+                                  .documentByCode[link.documentCode]
+                                  ?.name ??
                               link.documentCode,
-                          documentDescription:
-                              session.seed.documentByCode[link.documentCode]?.description,
+                          documentDescription: session
+                              .seed
+                              .documentByCode[link.documentCode]
+                              ?.description,
                         ),
                     ],
                   ),
@@ -364,7 +399,8 @@ class _MeasureContent extends StatelessWidget {
                 if (measure.manualCheckRequired)
                   InfoRow(
                     label: 'Проверка в КСЗН',
-                    value: measure.manualCheckNote ?? 'требуется проверка условий',
+                    value:
+                        measure.manualCheckNote ?? 'требуется проверка условий',
                     icon: Icons.support_agent,
                   ),
                 InfoRow(
@@ -388,6 +424,10 @@ class _MeasureContent extends StatelessWidget {
           const DisclaimerCard(),
           const Gap(12),
           ContactBlock(contacts: session.seed.meta.contacts),
+          if (authority != null) ...[
+            const Gap(16),
+            _AuthorityShortcut(authority: authority),
+          ],
         ],
       ),
     );
@@ -399,6 +439,25 @@ class _MeasureContent extends StatelessWidget {
       VerificationStatus.training => 'учебный пример',
       VerificationStatus.unverified => 'не проверено',
     };
+  }
+
+  Future<void> _toggleFavorite(BuildContext context, bool wasFavorite) async {
+    final service = context.read<ProfileService>();
+    final saved = await service.toggleFavorite(measure.code);
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          saved
+              ? (wasFavorite
+                    ? 'Мера убрана из избранного.'
+                    : 'Мера добавлена в избранное.')
+              : (service.error ?? 'Не удалось сохранить избранное.'),
+        ),
+      ),
+    );
   }
 }
 
@@ -418,12 +477,17 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.read<SessionContext>();
+    final tracker = context.watch<ApplicationTracker>();
+    final existing = tracker.activeForMeasure(measure.code);
+    final authority = session.seed.authorityForMeasure(measure);
     final hasSelection = relatedSituations.isNotEmpty && !contextMismatch;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton.icon(
-          onPressed: hasSelection ? () => _startSelection(context, session) : null,
+          onPressed: hasSelection
+              ? () => _startSelection(context, session)
+              : null,
           icon: const Icon(Icons.rule),
           label: const Text('Подходит ли мне?'),
         ),
@@ -432,17 +496,52 @@ class _Actions extends StatelessWidget {
           Text(
             'Для этой меры подбор недоступен, смотрите карточку.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () {
+            if (existing != null) {
+              AppNavigator.openApplications(context);
+            } else {
+              _addApplication(context, tracker);
+            }
+          },
+          icon: Icon(
+            existing == null
+                ? Icons.assignment_outlined
+                : Icons.assignment_turned_in_outlined,
+          ),
+          label: Text(
+            existing == null ? 'В мои заявления' : 'Заявление уже в работе',
+          ),
+        ),
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: () => AppNavigator.openChecklist(context, measure),
           icon: const Icon(Icons.checklist),
           label: const Text('Чек-лист документов'),
         ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => _addReminder(context),
+          icon: const Icon(Icons.add_alert_outlined),
+          label: const Text('Напомнить о сроке'),
+        ),
+        if (authority != null) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => AppNavigator.openAuthorities(
+              context,
+              initialCode: authority.code,
+            ),
+            icon: const Icon(Icons.map_outlined),
+            label: const Text('Организация на карте'),
+          ),
+        ],
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: () => PrintService.printMeasure(
@@ -457,9 +556,76 @@ class _Actions extends StatelessWidget {
     );
   }
 
-  Future<void> _startSelection(BuildContext context, SessionContext session) async {
+  Future<void> _addApplication(
+    BuildContext context,
+    ApplicationTracker tracker,
+  ) async {
+    final record = await tracker.addForMeasure(measure);
+    if (!context.mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    if (record == null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(tracker.error ?? 'Не удалось добавить заявление.'),
+        ),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('Заявление добавлено в «Мои заявления».'),
+        action: SnackBarAction(
+          label: 'Открыть',
+          onPressed: () => AppNavigator.openApplications(context),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addReminder(BuildContext context) async {
+    final reminders = context.read<ReminderService>();
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: addDays(today, 3),
+      firstDate: DateTime(today.year - 1),
+      lastDate: DateTime(today.year + 3),
+      helpText: 'Когда напомнить',
+    );
+    if (picked == null || !context.mounted) {
+      return;
+    }
+    final reminder = await reminders.create(
+      title: 'Проверить меру: ${measure.title}',
+      note: measure.deadlineText,
+      dueDate: picked,
+      kind: ReminderKind.measure,
+      measureCode: measure.code,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          reminder == null
+              ? (reminders.error ?? 'Не удалось создать напоминание.')
+              : 'Напоминание создано на ${formatDate(picked)}.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _startSelection(
+    BuildContext context,
+    SessionContext session,
+  ) async {
     if (fromSituationCode != null &&
-        measure.situations.any((link) => link.situationCode == fromSituationCode)) {
+        measure.situations.any(
+          (link) => link.situationCode == fromSituationCode,
+        )) {
       AppNavigator.openSelection(
         context,
         SelectionRequest(
@@ -518,6 +684,65 @@ class _Actions extends StatelessWidget {
         ),
       );
     }
+  }
+}
+
+class _AuthorityShortcut extends StatelessWidget {
+  const _AuthorityShortcut({required this.authority});
+
+  final Authority authority;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () =>
+            AppNavigator.openAuthorities(context, initialCode: authority.code),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                backgroundColor: scheme.secondaryContainer,
+                foregroundColor: scheme.onSecondaryContainer,
+                child: const Icon(Icons.account_balance_outlined),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Куда обращаться',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      authority.shortName,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      authority.address,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -594,10 +819,7 @@ class _DocumentRow extends StatelessWidget {
                   ),
                 ),
                 if (link.note.trim().isNotEmpty)
-                  Text(
-                    link.note,
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text(link.note, style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -667,19 +889,24 @@ class _SourceRow extends StatelessWidget {
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && context.mounted) {
-        _showMessage(context, 'Не удалось открыть ссылку. Скопируйте адрес вручную.');
+        _showMessage(
+          context,
+          'Не удалось открыть ссылку. Скопируйте адрес вручную.',
+        );
       }
     } catch (_) {
       if (context.mounted) {
-        _showMessage(context, 'Не удалось открыть ссылку. Скопируйте адрес вручную.');
+        _showMessage(
+          context,
+          'Не удалось открыть ссылку. Скопируйте адрес вручную.',
+        );
       }
     }
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

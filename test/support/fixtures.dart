@@ -78,7 +78,9 @@ Measure buildMeasure({
     sources: sources,
     ruleGroups: ruleGroups,
     status: status,
-    verifiedAt: verifiedAt == null && verificationStatus == VerificationStatus.unverified
+    verifiedAt:
+        verifiedAt == null &&
+            verificationStatus == VerificationStatus.unverified
         ? null
         : verified,
     verifiedBy: verifiedBy,
@@ -117,12 +119,7 @@ RuleGroup buildGroup({
   RuleOperator operator = RuleOperator.and,
   List<Rule> rules = const [],
 }) {
-  return RuleGroup(
-    code: code,
-    operator: operator,
-    sortOrder: 1,
-    rules: rules,
-  );
+  return RuleGroup(code: code, operator: operator, sortOrder: 1, rules: rules);
 }
 
 SeedMeta buildMeta({SeedStatus status = SeedStatus.draftSeed}) {

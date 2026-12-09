@@ -45,9 +45,7 @@ void main() {
         value: session,
         child: MaterialApp(
           theme: buildAppTheme(Brightness.light),
-          home: const Scaffold(
-            body: SafeArea(child: CatalogPage()),
-          ),
+          home: const Scaffold(body: SafeArea(child: CatalogPage())),
         ),
       ),
     );

@@ -86,7 +86,8 @@ class MeasureCard extends StatelessWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
-              if (relevanceNote != null && relevanceNote!.trim().isNotEmpty) ...[
+              if (relevanceNote != null &&
+                  relevanceNote!.trim().isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(10),
@@ -115,12 +116,12 @@ class MeasureCard extends StatelessWidget {
                               color: scheme.tertiary,
                             )
                           : publication.badge != null
-                              ? StatusBadge(
-                                  label: publication.badge!,
-                                  icon: Icons.verified_outlined,
-                                  color: scheme.primary,
-                                )
-                              : const SizedBox.shrink(),
+                          ? StatusBadge(
+                              label: publication.badge!,
+                              icon: Icons.verified_outlined,
+                              color: scheme.primary,
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ),
                   const SizedBox(width: 8),

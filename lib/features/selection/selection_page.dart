@@ -4,8 +4,11 @@ import 'package:provider/provider.dart';
 import '../../app/router.dart';
 import '../../app/session_context.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/selection_history.dart';
 import '../../data/models/situation.dart';
+import '../../data/models/user_profile.dart';
 import '../../domain/evaluation.dart';
+import '../../domain/profile_service.dart';
 import '../../domain/rules/profile.dart';
 import '../../domain/rules/rule_engine.dart';
 import '../../domain/rules/selection_request.dart';
@@ -31,41 +34,56 @@ class _SelectionPageState extends State<SelectionPage> {
   int? _childrenCount;
   AgeGroup? _ageGroup;
   BeneficiaryCategory? _beneficiaryCategory;
+  bool _prefilledFromProfile = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = context.read<ProfileService>().profile;
+    _childrenCount = profile.childrenCount;
+    _ageGroup = profile.ageGroup;
+    _beneficiaryCategory = profile.beneficiaryCategory;
+    _prefilledFromProfile = profile.hasAnswers;
+  }
 
   SelectionProfile get _profile => SelectionProfile(
-        childrenCount: _childrenCount,
-        ageGroup: _ageGroup,
-        beneficiaryCategory: _beneficiaryCategory,
-      );
+    childrenCount: _childrenCount,
+    ageGroup: _ageGroup,
+    beneficiaryCategory: _beneficiaryCategory,
+  );
 
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionContext>();
-    final situation = session.seed.situationByCode[widget.request.situationCode];
+    final situation =
+        session.seed.situationByCode[widget.request.situationCode];
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_step < _questionCount ? 'Подбор мер' : 'Результат подбора'),
+        title: Text(
+          _step < _questionCount ? 'Подбор мер' : 'Результат подбора',
+        ),
       ),
       body: situation == null
           ? PageScrollView(
               children: [
                 EmptyState(
                   title: 'Ситуация не найдена',
-                  message: 'Вернитесь на главную и выберите жизненную ситуацию.',
+                  message:
+                      'Вернитесь на главную и выберите жизненную ситуацию.',
                   icon: Icons.explore_off_outlined,
                   action: FilledButton(
-                    onPressed: () => Navigator.of(context).popUntil(
-                      (route) => route.isFirst,
-                    ),
+                    onPressed: () =>
+                        Navigator.of(context)
+                            .popUntil((route) => route.isFirst),
                     child: const Text('На главную'),
                   ),
                 ),
               ],
             )
           : _step < _questionCount
-              ? _buildQuestion(context, session, situation)
-              : _buildResults(context, session, situation),
+          ? _buildQuestion(context, session, situation)
+          : _buildResults(context, session, situation),
     );
   }
 
@@ -91,7 +109,7 @@ class _SelectionPageState extends State<SelectionPage> {
               ),
             ),
             Text(
-              'Без сохранения',
+              _prefilledFromProfile ? 'Из профиля' : 'Без отправки',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: scheme.primary,
               ),
@@ -106,24 +124,34 @@ class _SelectionPageState extends State<SelectionPage> {
             minHeight: 8,
           ),
         ),
+        if (_prefilledFromProfile) ...[
+          const Gap(12),
+          _NoticeBanner(
+            icon: Icons.person_outline,
+            color: scheme.primary,
+            text:
+                'Ответы подставлены из локального профиля. '
+                'Проверьте их и измените, если нужно.',
+          ),
+        ],
         const Gap(16),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: switch (_step) {
               0 => _ChildrenQuestion(
-                  selected: _childrenCount,
-                  onSelected: (value) => setState(() => _childrenCount = value),
-                ),
+                selected: _childrenCount,
+                onSelected: (value) => setState(() => _childrenCount = value),
+              ),
               1 => _AgeQuestion(
-                  selected: _ageGroup,
-                  onSelected: (value) => setState(() => _ageGroup = value),
-                ),
+                selected: _ageGroup,
+                onSelected: (value) => setState(() => _ageGroup = value),
+              ),
               _ => _CategoryQuestion(
-                  selected: _beneficiaryCategory,
-                  onSelected: (value) =>
-                      setState(() => _beneficiaryCategory = value),
-                ),
+                selected: _beneficiaryCategory,
+                onSelected: (value) =>
+                    setState(() => _beneficiaryCategory = value),
+              ),
             },
           ),
         ),
@@ -163,8 +191,8 @@ class _SelectionPageState extends State<SelectionPage> {
         ),
         const Gap(12),
         Text(
-          'Ответы не сохраняются, не логируются и не передаются. '
-          'При выходе с экрана они удаляются.',
+          'Ответы не отправляются и не передаются. Если сохранить их '
+          'в профиль, они останутся только на этом устройстве.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -209,6 +237,54 @@ class _SelectionPageState extends State<SelectionPage> {
     });
   }
 
+  Future<void> _saveToProfile(
+    SessionContext session,
+    LifeSituation situation,
+    List<MeasureEvaluation> eligible,
+    List<MeasureEvaluation> needsCheck,
+  ) async {
+    final service = context.read<ProfileService>();
+    final current = service.profile;
+    final now = DateTime.now().toUtc();
+    final entry = SelectionHistoryEntry(
+      id: 'sel_${now.microsecondsSinceEpoch}',
+      createdAt: now,
+      situationCode: situation.code,
+      situationTitle: situation.title,
+      eligibleCodes: [for (final item in eligible) item.measure.code],
+      needsCheckCodes: [for (final item in needsCheck) item.measure.code],
+      childrenCount: _childrenCount,
+      ageGroup: _ageGroup,
+      beneficiaryCategory: _beneficiaryCategory,
+    );
+    final history = [entry, ...current.selectionHistory];
+    final saved = await service.save(
+      UserProfile(
+        name: current.name,
+        childrenCount: _childrenCount,
+        ageGroup: _ageGroup,
+        beneficiaryCategory: _beneficiaryCategory,
+        territoryCode: session.territoryCode,
+        favoriteMeasureCodes: current.favoriteMeasureCodes,
+        selectionHistory: history.length > ProfileService.maxHistoryEntries
+            ? history.sublist(0, ProfileService.maxHistoryEntries)
+            : history,
+      ),
+    );
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          saved
+              ? 'Ответы сохранены, результат добавлен в историю подборов.'
+              : (service.error ?? 'Не удалось сохранить ответы.'),
+        ),
+      ),
+    );
+  }
+
   Widget _buildResults(
     BuildContext context,
     SessionContext session,
@@ -224,8 +300,8 @@ class _SelectionPageState extends State<SelectionPage> {
     final contextItem = contextMeasureCode == null
         ? null
         : items
-            .where((item) => item.measure.code == contextMeasureCode)
-            .firstOrNull;
+              .where((item) => item.measure.code == contextMeasureCode)
+              .firstOrNull;
     final contextMismatch = contextMeasureCode != null && contextItem == null;
     const engine = RuleEngine();
 
@@ -240,10 +316,10 @@ class _SelectionPageState extends State<SelectionPage> {
     ];
 
     int statusOrder(EligibilityStatus status) => switch (status) {
-          EligibilityStatus.eligible => 0,
-          EligibilityStatus.needsCheck => 1,
-          EligibilityStatus.notEligible => 2,
-        };
+      EligibilityStatus.eligible => 0,
+      EligibilityStatus.needsCheck => 1,
+      EligibilityStatus.notEligible => 2,
+    };
 
     evaluations.sort((a, b) {
       final aContext = a.measure.code == contextMeasureCode;
@@ -252,12 +328,16 @@ class _SelectionPageState extends State<SelectionPage> {
         return aContext ? -1 : 1;
       }
       final byStatus = statusOrder(a.status).compareTo(statusOrder(b.status));
-      return byStatus != 0 ? byStatus : a.measure.title.compareTo(b.measure.title);
+      return byStatus != 0
+          ? byStatus
+          : a.measure.title.compareTo(b.measure.title);
     });
 
     final eligible = evaluations.where((item) => item.isEligible).toList();
     final needsCheck = evaluations.where((item) => item.needsCheck).toList();
-    final notEligible = evaluations.where((item) => item.isNotEligible).toList();
+    final notEligible = evaluations
+        .where((item) => item.isNotEligible)
+        .toList();
 
     return PageScrollView(
       children: [
@@ -309,6 +389,20 @@ class _SelectionPageState extends State<SelectionPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _saveToProfile(
+                      session,
+                      situation,
+                      eligible,
+                      needsCheck,
+                    ),
+                    icon: const Icon(Icons.save_outlined, size: 18),
+                    label: const Text('Сохранить ответы в профиль'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -318,7 +412,8 @@ class _SelectionPageState extends State<SelectionPage> {
           _NoticeBanner(
             icon: Icons.info_outline,
             color: scheme.tertiary,
-            text: 'Мера, из которой вы перешли, не относится к выбранной '
+            text:
+                'Мера, из которой вы перешли, не относится к выбранной '
                 'ситуации. Подбор показан по ситуации «${situation.title}».',
           ),
         ],
@@ -326,7 +421,8 @@ class _SelectionPageState extends State<SelectionPage> {
           const Gap(20),
           const EmptyState(
             title: 'Пока нет опубликованных мер',
-            message: 'Для этой ситуации и территории нет проверенных мер. '
+            message:
+                'Для этой ситуации и территории нет проверенных мер. '
                 'Посмотрите каталог или выберите другую ситуацию.',
             icon: Icons.inbox_outlined,
           ),
@@ -334,7 +430,8 @@ class _SelectionPageState extends State<SelectionPage> {
           const Gap(20),
           _ResultGroup(
             title: 'Подходит',
-            subtitle: 'Условия выполняются. Перед обращением проверьте документы.',
+            subtitle:
+                'Условия выполняются. Перед обращением проверьте документы.',
             color: scheme.primary,
             icon: Icons.check_circle_outline,
             evaluations: eligible,
@@ -376,7 +473,8 @@ class _SelectionPageState extends State<SelectionPage> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Ответы подбора не сохраняются и не передаются. '
+                  'Ответы не передаются. Если сохранить их в профиль, '
+                  'они останутся только на этом устройстве. '
                   'Результат не является решением о назначении меры. '
                   'Итоговое решение принимает уполномоченный орган.',
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -437,10 +535,7 @@ class _SituationBanner extends StatelessWidget {
 }
 
 class _ChildrenQuestion extends StatelessWidget {
-  const _ChildrenQuestion({
-    required this.selected,
-    required this.onSelected,
-  });
+  const _ChildrenQuestion({required this.selected, required this.onSelected});
 
   final int? selected;
   final ValueChanged<int?> onSelected;
@@ -485,10 +580,7 @@ class _ChildrenQuestion extends StatelessWidget {
 }
 
 class _AgeQuestion extends StatelessWidget {
-  const _AgeQuestion({
-    required this.selected,
-    required this.onSelected,
-  });
+  const _AgeQuestion({required this.selected, required this.onSelected});
 
   final AgeGroup? selected;
   final ValueChanged<AgeGroup?> onSelected;
@@ -526,10 +618,7 @@ class _AgeQuestion extends StatelessWidget {
 }
 
 class _CategoryQuestion extends StatelessWidget {
-  const _CategoryQuestion({
-    required this.selected,
-    required this.onSelected,
-  });
+  const _CategoryQuestion({required this.selected, required this.onSelected});
 
   final BeneficiaryCategory? selected;
   final ValueChanged<BeneficiaryCategory?> onSelected;
@@ -680,13 +769,8 @@ class _ResultGroup extends StatelessWidget {
           children: [
             Icon(icon, color: color),
             const SizedBox(width: 8),
-            Expanded(
-              child: Text(title, style: theme.textTheme.titleLarge),
-            ),
-            StatusBadge(
-              label: '${evaluations.length}',
-              color: color,
-            ),
+            Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
+            StatusBadge(label: '${evaluations.length}', color: color),
           ],
         ),
         const SizedBox(height: 2),
@@ -925,7 +1009,6 @@ class _EvaluationCard extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _NoticeBanner extends StatelessWidget {

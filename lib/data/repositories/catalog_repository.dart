@@ -44,11 +44,12 @@ class SituationMeasureItem {
 
 /// Выборка мер с учётом территории и публикации.
 class CatalogRepository {
-  CatalogRepository({
-    required this.seed,
-    required this.today,
-  })  : publicationFilter = PublicationFilter(seedStatus: seed.meta.status, today: today),
-        territoryPolicy = TerritoryPolicy(seed);
+  CatalogRepository({required this.seed, required this.today})
+    : publicationFilter = PublicationFilter(
+        seedStatus: seed.meta.status,
+        today: today,
+      ),
+      territoryPolicy = TerritoryPolicy(seed);
 
   final SeedData seed;
   final DateTime today;
@@ -75,7 +76,9 @@ class CatalogRepository {
         return false;
       }
       if (situationCode != null &&
-          !measure.situations.any((link) => link.situationCode == situationCode)) {
+          !measure.situations.any(
+            (link) => link.situationCode == situationCode,
+          )) {
         return false;
       }
       return true;

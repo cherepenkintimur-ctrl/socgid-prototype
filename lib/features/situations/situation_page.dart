@@ -85,14 +85,20 @@ class SituationPage extends StatelessWidget {
           Text(
             items.isEmpty
                 ? 'Связанные меры'
-                : pluralize(items.length, 'связанная мера', 'связанные меры', 'связанных мер'),
+                : pluralize(
+                    items.length,
+                    'связанная мера',
+                    'связанные меры',
+                    'связанных мер',
+                  ),
             style: theme.textTheme.titleLarge,
           ),
           const Gap(10),
           if (items.isEmpty)
             const EmptyState(
               title: 'Пока нет опубликованных мер',
-              message: 'Для этой ситуации в учебном наборе нет проверенных мер. '
+              message:
+                  'Для этой ситуации в учебном наборе нет проверенных мер. '
                   'Посмотрите каталог или выберите другую ситуацию.',
               icon: Icons.inbox_outlined,
             )
@@ -101,7 +107,9 @@ class SituationPage extends StatelessWidget {
               MeasureCard(
                 measure: item.measure,
                 publication: item.publication,
-                categoryName: session.catalog.categoryName(item.measure.categoryCode),
+                categoryName: session.catalog.categoryName(
+                  item.measure.categoryCode,
+                ),
                 levelLabel: session.catalog.levelLabel(item.measure.level),
                 relevanceNote: item.relevanceNote,
                 onTap: () => AppNavigator.openMeasure(

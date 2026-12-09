@@ -33,8 +33,7 @@ class TerritoryPolicy {
   }
 
   bool isApplicable(Measure measure, String selectedTerritoryCode) {
-    if (!isKnown(selectedTerritoryCode) ||
-        !isKnown(measure.territoryCode)) {
+    if (!isKnown(selectedTerritoryCode) || !isKnown(measure.territoryCode)) {
       return false;
     }
     // Мера действует на своей территории и на всех вложенных: федеральная —

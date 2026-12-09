@@ -11,10 +11,7 @@ void main() {
 
   setUpAll(() async {
     seed = await loadSeed();
-    final catalog = CatalogRepository(
-      seed: seed,
-      today: DateTime(2026, 12, 3),
-    );
+    final catalog = CatalogRepository(seed: seed, today: DateTime(2026, 12, 3));
     service = SearchService(seed: seed, catalog: catalog);
   });
 
@@ -67,10 +64,7 @@ void main() {
   });
 
   test('неизвестный запрос даёт пустой результат', () {
-    expect(
-      service.search('несуществующийзапрос', '42-topki'),
-      isEmpty,
-    );
+    expect(service.search('несуществующийзапрос', '42-topki'), isEmpty);
   });
 
   test('поиск ограничен выбранной территорией', () {

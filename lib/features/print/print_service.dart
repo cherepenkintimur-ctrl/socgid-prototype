@@ -220,10 +220,7 @@ class PrintService {
                   },
                 ),
                 _pdfKeyValue('Дата проверки', formatDate(measure.verifiedAt)),
-                _pdfKeyValue(
-                  'Кто проверил',
-                  measure.verifiedBy ?? 'не указан',
-                ),
+                _pdfKeyValue('Кто проверил', measure.verifiedBy ?? 'не указан'),
                 _pdfKeyValue(
                   'Подтверждение срока',
                   measure.validityConfirmed
@@ -273,10 +270,7 @@ class PrintService {
         build: (context) => [
           pw.Text(
             'Чек-лист документов',
-            style: pw.TextStyle(
-              fontSize: 18,
-              fontWeight: pw.FontWeight.bold,
-            ),
+            style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 4),
           pw.Text(measure.title, style: _bodyStyle()),
@@ -297,7 +291,8 @@ class PrintService {
             data: [
               for (final link in measure.sortedDocuments)
                 [
-                  seed.documentByCode[link.documentCode]?.name ?? link.documentCode,
+                  seed.documentByCode[link.documentCode]?.name ??
+                      link.documentCode,
                   link.required ? 'обязательный' : 'по ситуации',
                   '${link.copies}',
                   checklist.markFor(link.documentCode)?.label ?? '—',
@@ -308,7 +303,10 @@ class PrintService {
               fontWeight: pw.FontWeight.bold,
             ),
             cellStyle: const pw.TextStyle(fontSize: 9),
-            cellPadding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            cellPadding: const pw.EdgeInsets.symmetric(
+              horizontal: 4,
+              vertical: 4,
+            ),
             border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
             headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
           ),
@@ -331,7 +329,9 @@ class PrintService {
       padding: const pw.EdgeInsets.only(bottom: 8),
       margin: const pw.EdgeInsets.only(bottom: 12),
       decoration: const pw.BoxDecoration(
-        border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey400, width: 0.5)),
+        border: pw.Border(
+          bottom: pw.BorderSide(color: PdfColors.grey400, width: 0.5),
+        ),
       ),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -340,10 +340,7 @@ class PrintService {
             appTitle,
             style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text(
-            'Версия $appVersion ($appBuildNumber)',
-            style: _smallStyle(),
-          ),
+          pw.Text('Версия $appVersion ($appBuildNumber)', style: _smallStyle()),
         ],
       ),
     );
@@ -354,7 +351,9 @@ class PrintService {
       margin: const pw.EdgeInsets.only(top: 10),
       padding: const pw.EdgeInsets.only(top: 6),
       decoration: const pw.BoxDecoration(
-        border: pw.Border(top: pw.BorderSide(color: PdfColors.grey400, width: 0.5)),
+        border: pw.Border(
+          top: pw.BorderSide(color: PdfColors.grey400, width: 0.5),
+        ),
       ),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -411,16 +410,14 @@ class PrintService {
   }
 
   static pw.Widget _pdfDocumentRow(MeasureDocument link, SeedData seed) {
-    final name = seed.documentByCode[link.documentCode]?.name ?? link.documentCode;
+    final name =
+        seed.documentByCode[link.documentCode]?.name ?? link.documentCode;
     return pw.Padding(
       padding: const pw.EdgeInsets.only(bottom: 4),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text(
-            '${link.required ? '•' : '◦'} $name',
-            style: _bodyStyle(),
-          ),
+          pw.Text('${link.required ? '•' : '◦'} $name', style: _bodyStyle()),
           pw.Padding(
             padding: const pw.EdgeInsets.only(left: 10),
             child: pw.Text(
@@ -462,7 +459,11 @@ class PrintService {
   }
 
   static pw.TextStyle _smallStyle() {
-    return const pw.TextStyle(fontSize: 8, color: PdfColors.grey700, lineSpacing: 1.5);
+    return const pw.TextStyle(
+      fontSize: 8,
+      color: PdfColors.grey700,
+      lineSpacing: 1.5,
+    );
   }
 
   static String _levelLabel(TerritoryLevel level) {

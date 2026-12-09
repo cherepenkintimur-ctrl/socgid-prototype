@@ -55,12 +55,16 @@ class SearchService {
         }
       }
       if (score > 0) {
-        results.add(SearchResult(measure: measure, matchedIn: matchedIn, score: score));
+        results.add(
+          SearchResult(measure: measure, matchedIn: matchedIn, score: score),
+        );
       }
     }
     results.sort((a, b) {
       final byScore = b.score.compareTo(a.score);
-      return byScore != 0 ? byScore : a.measure.title.compareTo(b.measure.title);
+      return byScore != 0
+          ? byScore
+          : a.measure.title.compareTo(b.measure.title);
     });
     return results.take(50).toList(growable: false);
   }
@@ -81,13 +85,19 @@ class SearchService {
       _SearchField(_normalize(category), 2, 'категории'),
       _SearchField(_normalize(documentNames), 3, 'документах'),
       _SearchField(_normalize(situationTitles), 2, 'жизненной ситуации'),
-      _SearchField(_normalize(measure.applicationChannel), 1, 'порядке обращения'),
+      _SearchField(
+        _normalize(measure.applicationChannel),
+        1,
+        'порядке обращения',
+      ),
       _SearchField(_normalize(measure.authority), 1, 'органе'),
     ];
   }
 
   List<String> _expandTerms(String query) {
-    final terms = <String>{...query.split(' ').where((term) => term.isNotEmpty)};
+    final terms = <String>{
+      ...query.split(' ').where((term) => term.isNotEmpty),
+    };
     for (final entry in _synonyms.entries) {
       if (query.contains(entry.key)) {
         for (final synonym in entry.value) {

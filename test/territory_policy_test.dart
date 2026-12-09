@@ -56,7 +56,9 @@ void main() {
   });
 
   test('список выбираемых территорий отсортирован по уровню', () {
-    final levels = policy.selectableTerritories.map((item) => item.level).toList();
+    final levels = policy.selectableTerritories
+        .map((item) => item.level)
+        .toList();
     expect(levels.first, TerritoryLevel.federal);
     expect(levels.last, TerritoryLevel.municipal);
   });

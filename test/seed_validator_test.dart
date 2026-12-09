@@ -37,10 +37,7 @@ void main() {
 
     test('синтетический набор из 100 мер валиден', () async {
       final json = await loadSeed100Json();
-      final report = SeedValidator.validate(
-        json,
-        today: DateTime(2026, 12, 2),
-      );
+      final report = SeedValidator.validate(json, today: DateTime(2026, 12, 2));
 
       expect(report.errors, isEmpty, reason: report.toText());
       expect(report.stats['measures'], 100);
@@ -79,8 +76,7 @@ void main() {
     });
 
     test('release-гейт пропускает синтетический verified seed', () {
-      final verified =
-          jsonDecode(jsonEncode(seedJson)) as Map<String, dynamic>;
+      final verified = jsonDecode(jsonEncode(seedJson)) as Map<String, dynamic>;
       verified['_meta']['status'] = 'verified';
       for (final raw in verified['measures'] as List<dynamic>) {
         final measure = raw as Map<String, dynamic>;
@@ -135,9 +131,7 @@ void main() {
     });
 
     test('snake_case seed преобразуется в camelCase моделей', () {
-      final seed = SeedMapper.fromMap({
-        ..._minimalSeed(),
-      });
+      final seed = SeedMapper.fromMap({..._minimalSeed()});
       expect(seed.measures.single.categoryCode, 'cat');
       expect(seed.measures.single.territoryCode, '42-topki');
       expect(seed.measures.single.verificationStatus.code, 'training');
@@ -183,11 +177,7 @@ Map<String, dynamic> _minimalSeed() {
       },
     },
     'territories': [
-      {
-        'code': '42-topki',
-        'name': 'Топкинский округ',
-        'level': 'municipal',
-      },
+      {'code': '42-topki', 'name': 'Топкинский округ', 'level': 'municipal'},
     ],
     'categories': [
       {
@@ -207,11 +197,7 @@ Map<String, dynamic> _minimalSeed() {
       },
     ],
     'documents': [
-      {
-        'code': 'doc',
-        'name': 'Документ',
-        'description': 'Описание',
-      },
+      {'code': 'doc', 'name': 'Документ', 'description': 'Описание'},
     ],
     'measures': [
       {
@@ -221,11 +207,7 @@ Map<String, dynamic> _minimalSeed() {
         'territory': '42-topki',
         'level': 'municipal',
         'situations': [
-          {
-            'code': 'sit',
-            'relevance_note': 'Подходит',
-            'sort_order': 1,
-          },
+          {'code': 'sit', 'relevance_note': 'Подходит', 'sort_order': 1},
         ],
         'short_description': 'Кратко',
         'full_description': 'Полно',

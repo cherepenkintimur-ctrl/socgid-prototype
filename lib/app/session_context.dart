@@ -11,28 +11,45 @@ import '../domain/territory_policy.dart';
 /// Состояние сеанса: seed, выбранная территория и чек-лист.
 class SessionContext extends ChangeNotifier {
   SessionContext({
-    required this.seed,
-    required this.catalog,
+    required SeedData seed,
+    required CatalogRepository catalog,
     required this.checklist,
     String? initialTerritoryCode,
-  }) : _territoryCode = initialTerritoryCode ?? TerritoryPolicy.defaultCode;
+    // ignore: prefer_initializing_formals
+  }) : _seed = seed,
+       // ignore: prefer_initializing_formals
+       _catalog = catalog,
+       _territoryCode = initialTerritoryCode ?? TerritoryPolicy.defaultCode;
 
-  final SeedData seed;
-  final CatalogRepository catalog;
+  SeedData _seed;
+  CatalogRepository _catalog;
   final ChecklistService checklist;
 
   String _territoryCode;
 
+  SeedData get seed => _seed;
+  CatalogRepository get catalog => _catalog;
+
   String get territoryCode => _territoryCode;
 
-  Territory? get territory => seed.territoryByCode[_territoryCode];
+  Territory? get territory => _seed.territoryByCode[_territoryCode];
 
-  SeedStatus get seedStatus => seed.meta.status;
+  SeedStatus get seedStatus => _seed.meta.status;
 
   String get versionLabel => 'Версия $appVersion ($appBuildNumber)';
 
+  /// Применяет импортированный набор данных без перезапуска приложения.
+  void replaceSeed(SeedData seed) {
+    _seed = seed;
+    _catalog = CatalogRepository(seed: seed, today: DateTime.now());
+    if (!seed.territoryByCode.containsKey(_territoryCode)) {
+      _territoryCode = TerritoryPolicy.defaultCode;
+    }
+    notifyListeners();
+  }
+
   void setTerritory(String code) {
-    if (code == _territoryCode || !seed.territoryByCode.containsKey(code)) {
+    if (code == _territoryCode || !_seed.territoryByCode.containsKey(code)) {
       return;
     }
     _territoryCode = code;

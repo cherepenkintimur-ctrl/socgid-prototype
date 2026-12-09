@@ -88,6 +88,11 @@ class SituationCard extends StatelessWidget {
   }
 
   String measuresCountText(int count) {
-    return pluralize(count, 'доступная мера', 'доступные меры', 'доступных мер');
+    return pluralize(
+      count,
+      'доступная мера',
+      'доступные меры',
+      'доступных мер',
+    );
   }
 }

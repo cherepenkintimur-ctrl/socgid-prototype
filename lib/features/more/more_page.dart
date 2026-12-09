@@ -5,6 +5,9 @@ import '../../app/router.dart';
 import '../../app/session_context.dart';
 import '../../core/app_info.dart';
 import '../../core/formatters.dart';
+import '../../domain/application_tracker.dart';
+import '../../domain/profile_service.dart';
+import '../../domain/reminder_service.dart';
 import '../../widgets/disclaimer_card.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/section_header.dart';
@@ -16,8 +19,20 @@ class MorePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionContext>();
+    final profile = context.watch<ProfileService>();
+    final tracker = context.watch<ApplicationTracker>();
+    final reminders = context.watch<ReminderService>();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final profileParts = <String>[
+      if (profile.profile.hasName) profile.profile.name,
+      if (profile.profile.summary.isNotEmpty) profile.profile.summary,
+    ];
+    final profileSubtitle = profile.isEmpty
+        ? 'Ответы для персонализации подбора'
+        : profileParts.isEmpty
+        ? 'Профиль сохранён на устройстве'
+        : profileParts.join(' · ');
     return PageScrollView(
       children: [
         Card(
@@ -64,6 +79,50 @@ class MorePage extends StatelessWidget {
           child: Column(
             children: [
               ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: const Text('Мой профиль'),
+                subtitle: Text(profileSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => AppNavigator.openProfile(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.assignment_outlined),
+                title: const Text('Мои заявления'),
+                subtitle: Text(
+                  tracker.activeCount == 0
+                      ? 'Статусы и сроки ответа по обращениям'
+                      : 'В работе: ${tracker.activeCount}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => AppNavigator.openApplications(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.notifications_none),
+                title: const Text('Напоминания'),
+                subtitle: Text(
+                  reminders.pendingCount == 0
+                      ? 'Сроки визитов и подачи документов'
+                      : 'Активных: ${reminders.pendingCount}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => AppNavigator.openReminders(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.map_outlined),
+                title: const Text('Организации и карта'),
+                subtitle: Text(
+                  session.seed.authorities.isEmpty
+                      ? 'Адреса и телефоны организаций'
+                      : '${session.seed.authorities.length} организаций · адреса и схема',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => AppNavigator.openAuthorities(context),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 leading: const Icon(Icons.search),
                 title: const Text('Поиск по мерам и документам'),
                 subtitle: const Text('Локальный поиск, без сохранения запроса'),
@@ -76,7 +135,8 @@ class MorePage extends StatelessWidget {
                 title: const Text('Контакты КСЗН'),
                 subtitle: const Text('Телефон, адрес и режим работы'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => AppNavigator.openInfo(context, InfoSection.contacts),
+                onTap: () =>
+                    AppNavigator.openInfo(context, InfoSection.contacts),
               ),
               const Divider(height: 1),
               ListTile(
@@ -84,7 +144,8 @@ class MorePage extends StatelessWidget {
                 title: const Text('Источники сведений'),
                 subtitle: const Text('Официальные ссылки и даты обращения'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => AppNavigator.openInfo(context, InfoSection.sources),
+                onTap: () =>
+                    AppNavigator.openInfo(context, InfoSection.sources),
               ),
             ],
           ),
@@ -107,7 +168,8 @@ class MorePage extends StatelessWidget {
                 title: const Text('Конфиденциальность'),
                 subtitle: const Text('Что хранится на устройстве'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => AppNavigator.openInfo(context, InfoSection.privacy),
+                onTap: () =>
+                    AppNavigator.openInfo(context, InfoSection.privacy),
               ),
               const Divider(height: 1),
               ListTile(
@@ -115,7 +177,18 @@ class MorePage extends StatelessWidget {
                 title: const Text('Установка APK'),
                 subtitle: const Text('Android 7.0+, GitHub Releases'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => AppNavigator.openInfo(context, InfoSection.install),
+                onTap: () =>
+                    AppNavigator.openInfo(context, InfoSection.install),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.system_update_alt),
+                title: const Text('Обновление данных'),
+                subtitle: const Text(
+                  'Импорт проверенного JSON без переустановки',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => AppNavigator.openSeedImport(context),
               ),
             ],
           ),
@@ -134,7 +207,8 @@ class MorePage extends StatelessWidget {
                 ),
                 _DataRow(
                   label: 'Набор данных',
-                  value: 'v${session.seed.meta.version} · '
+                  value:
+                      'v${session.seed.meta.version} · '
                       '${session.seed.meta.isDraftSeed ? 'учебный' : 'проверенный'}',
                 ),
                 _DataRow(
@@ -146,6 +220,10 @@ class MorePage extends StatelessWidget {
                   value: documentsCount(session.seed.documents.length),
                 ),
                 _DataRow(
+                  label: 'Организаций',
+                  value: '${session.seed.authorities.length}',
+                ),
+                _DataRow(
                   label: 'Территория',
                   value: session.catalog.territoryPolicy.labelFor(
                     session.territoryCode,
@@ -155,7 +233,7 @@ class MorePage extends StatelessWidget {
                 Text(
                   session.seed.meta.isDraftSeed
                       ? 'Учебный набор. Все меры помечены как учебный пример. '
-                          'Не используйте как официальную консультацию.'
+                            'Не используйте как официальную консультацию.'
                       : 'Проверенный набор. Сведения прошли проверку.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: session.seed.meta.isDraftSeed

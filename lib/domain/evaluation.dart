@@ -71,13 +71,19 @@ MeasureEvaluation evaluateMeasure({
     notes.add('Право зависит от дохода — сумму и право нужно уточнить в КСЗН.');
   }
   if (publication.verificationStale) {
-    notes.add('Сведения требуют повторной проверки: проверка старше 12 месяцев.');
+    notes.add(
+      'Сведения требуют повторной проверки: проверка старше 12 месяцев.',
+    );
   }
   if (publication.validityConfirmationStale) {
-    notes.add('Требуется подтверждение срока действия: подтверждение старше 12 месяцев.');
+    notes.add(
+      'Требуется подтверждение срока действия: подтверждение старше 12 месяцев.',
+    );
   }
   if (measure.verificationStatus == VerificationStatus.training) {
-    notes.add('Учебный пример, не проверено. Не является официальной консультацией.');
+    notes.add(
+      'Учебный пример, не проверено. Не является официальной консультацией.',
+    );
   }
 
   return MeasureEvaluation(

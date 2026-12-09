@@ -70,7 +70,8 @@ class _CatalogPageState extends State<CatalogPage> {
         if (measures.isEmpty)
           EmptyState(
             title: 'По выбранным фильтрам мер нет',
-            message: 'Попробуйте сбросить фильтры или выбрать другую категорию.',
+            message:
+                'Попробуйте сбросить фильтры или выбрать другую категорию.',
             icon: Icons.filter_alt_off_outlined,
             action: OutlinedButton(
               onPressed: _reset,
@@ -84,10 +85,8 @@ class _CatalogPageState extends State<CatalogPage> {
               publication: session.catalog.publicationFilter.check(measure),
               categoryName: session.catalog.categoryName(measure.categoryCode),
               levelLabel: session.catalog.levelLabel(measure.level),
-              onTap: () => AppNavigator.openMeasure(
-                context,
-                measureCode: measure.code,
-              ),
+              onTap: () =>
+                  AppNavigator.openMeasure(context, measureCode: measure.code),
             ),
             const Gap(10),
           ],

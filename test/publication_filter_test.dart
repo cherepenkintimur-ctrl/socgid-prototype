@@ -111,9 +111,7 @@ void main() {
   });
 
   test('подтверждение срока в будущем блокируется', () {
-    final measure = buildMeasure(
-      validityConfirmedAt: DateTime(2026, 12, 3),
-    );
+    final measure = buildMeasure(validityConfirmedAt: DateTime(2026, 12, 3));
     final check = draftFilter.check(measure);
     expect(check.state, MeasureAccessState.validityUnknown);
   });

@@ -6,7 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_info.dart';
+import '../domain/application_tracker.dart';
 import '../domain/checklist_service.dart';
+import '../domain/profile_service.dart';
+import '../domain/reminder_service.dart';
+import '../domain/seed_import_service.dart';
 import '../features/catalog/catalog_page.dart';
 import '../features/home/home_page.dart';
 import '../features/more/more_page.dart';
@@ -20,11 +24,19 @@ class SocGidApp extends StatelessWidget {
     super.key,
     required this.session,
     required this.checklist,
+    required this.profile,
+    required this.tracker,
+    required this.reminders,
+    required this.seedImport,
     this.enableDeepLinks = true,
   });
 
   final SessionContext session;
   final ChecklistService checklist;
+  final ProfileService profile;
+  final ApplicationTracker tracker;
+  final ReminderService reminders;
+  final SeedImportService seedImport;
   final bool enableDeepLinks;
 
   @override
@@ -33,6 +45,10 @@ class SocGidApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<SessionContext>.value(value: session),
         ChangeNotifierProvider<ChecklistService>.value(value: checklist),
+        ChangeNotifierProvider<ProfileService>.value(value: profile),
+        ChangeNotifierProvider<ApplicationTracker>.value(value: tracker),
+        ChangeNotifierProvider<ReminderService>.value(value: reminders),
+        Provider<SeedImportService>.value(value: seedImport),
       ],
       child: MaterialApp(
         title: appTitle,
@@ -149,7 +165,8 @@ class _AppShellState extends State<AppShell> {
               tooltip: 'Поиск',
             ),
             IconButton(
-              onPressed: () => AppNavigator.openInfo(context, InfoSection.about),
+              onPressed: () =>
+                  AppNavigator.openInfo(context, InfoSection.about),
               icon: const Icon(Icons.info_outline),
               tooltip: 'О проекте',
             ),
@@ -241,12 +258,17 @@ class StartupErrorApp extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: SelectableText(
                           details,
-                          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                          style: const TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
