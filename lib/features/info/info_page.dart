@@ -124,14 +124,10 @@ class _AboutContent extends StatelessWidget {
                 Text('О приложении', style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
                 InfoRow(
-                  label: 'Версия',
-                  value: '$appVersion ($appBuildNumber)',
-                ),
-                InfoRow(
                   label: 'Набор данных',
-                  value:
-                      'v${meta.version} · '
-                      '${meta.isDraftSeed ? 'учебный набор' : 'проверенный набор'}',
+                  value: meta.isDraftSeed
+                      ? 'учебный набор'
+                      : 'проверенный набор',
                 ),
                 InfoRow(label: 'Регион', value: meta.region),
                 InfoRow(label: 'Муниципалитет', value: meta.municipality),
@@ -601,7 +597,7 @@ class _InstallContent extends StatelessWidget {
                 const _NumberedStep(
                   number: 1,
                   text:
-                      'Скачайте файл SocGid-$appVersion-android.apk '
+                      'Скачайте файл SocGid-android.apk '
                       'из GitHub Releases.',
                 ),
                 const _NumberedStep(
@@ -651,10 +647,6 @@ class _InstallContent extends StatelessWidget {
                 const InfoRow(
                   label: 'Интернет',
                   value: 'Не требуется для основных функций',
-                ),
-                InfoRow(
-                  label: 'Версия приложения',
-                  value: '$appVersion ($appBuildNumber)',
                 ),
                 InfoRow(
                   label: 'Размер данных',

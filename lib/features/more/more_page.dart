@@ -202,14 +202,10 @@ class MorePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _DataRow(
-                  label: 'Версия приложения',
-                  value: session.versionLabel,
-                ),
-                _DataRow(
                   label: 'Набор данных',
-                  value:
-                      'v${session.seed.meta.version} · '
-                      '${session.seed.meta.isDraftSeed ? 'учебный' : 'проверенный'}',
+                  value: session.seed.meta.isDraftSeed
+                      ? 'учебный'
+                      : 'проверенный',
                 ),
                 _DataRow(
                   label: 'Мер в наборе',

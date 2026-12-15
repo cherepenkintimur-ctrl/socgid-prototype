@@ -435,7 +435,8 @@ class _MeasureContent extends StatelessWidget {
 
   String _verificationLabel(VerificationStatus status) {
     return switch (status) {
-      VerificationStatus.verified => 'проверено',
+      VerificationStatus.verified =>
+        'Проверено командой проекта по официальным источникам',
       VerificationStatus.training => 'учебный пример',
       VerificationStatus.unverified => 'не проверено',
     };

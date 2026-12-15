@@ -214,7 +214,8 @@ class PrintService {
                 _pdfKeyValue(
                   'Статус проверки',
                   switch (measure.verificationStatus) {
-                    VerificationStatus.verified => 'проверено',
+                    VerificationStatus.verified =>
+                      'Проверено командой проекта по официальным источникам',
                     VerificationStatus.training => 'учебный пример',
                     VerificationStatus.unverified => 'не проверено',
                   },
@@ -340,7 +341,7 @@ class PrintService {
             appTitle,
             style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text('Версия $appVersion ($appBuildNumber)', style: _smallStyle()),
+          pw.Text('Официальные источники', style: _smallStyle()),
         ],
       ),
     );

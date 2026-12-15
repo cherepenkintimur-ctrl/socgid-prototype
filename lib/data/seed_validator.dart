@@ -603,17 +603,60 @@ class _Validator {
       }
     }
 
+    final published = measure['status'] == 'published';
+    final manualCheck = measure['manual_check_required'] == true;
+    if (published && ruleCount == 0 && !manualCheck) {
+      _error(
+        '$code: published measure has no rules and no manual_check_required',
+      );
+    }
+
+    if (published && measure['income_dependent'] == true && !manualCheck) {
+      final hasIncomeRule = _hasRuleField(rawGroups, const {
+        'income_below_minimum',
+        'housing_costs_exceed_limit',
+      });
+      if (!hasIncomeRule) {
+        _error('$code: income_dependent without income rule or manual check');
+      }
+    }
+
     stats['ruleGroups'] = (stats['ruleGroups'] ?? 0) + rawGroups.length;
     stats['rules'] = (stats['rules'] ?? 0) + ruleCount;
   }
 
+  bool _hasRuleField(Object? rawGroups, Set<String> fields) {
+    if (rawGroups is! List) {
+      return false;
+    }
+    for (final group in rawGroups) {
+      if (group is! Map<String, dynamic>) {
+        continue;
+      }
+      final rules = group['rules'];
+      if (rules is! List) {
+        continue;
+      }
+      for (final rule in rules) {
+        if (rule is Map<String, dynamic> && fields.contains(rule['field'])) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   void _validateRuleOperator(String groupCode, String field, String op) {
-    const allowed = {
-      'children_count': {'>=', '<=', '==', 'in', 'not_in'},
-      'age_group': {'==', 'in', 'not_in'},
-      'beneficiary_category': {'==', 'in', 'not_in'},
+    const countOps = {'>=', '<=', '==', 'in', 'not_in'};
+    const codeOps = {'==', 'in', 'not_in'};
+    const boolOps = {'=='};
+    final allowed = switch (field) {
+      'children_count' => countOps,
+      'age_group' || 'beneficiary_category' => codeOps,
+      _ when booleanRuleFieldCodes.contains(field) => boolOps,
+      _ => const <String>{},
     };
-    if (!(allowed[field]?.contains(op) ?? false)) {
+    if (!allowed.contains(op)) {
       _error('$groupCode: op ${_quote(op)} not allowed for $field');
     }
   }
@@ -624,6 +667,12 @@ class _Validator {
     String op,
     Object? value,
   ) {
+    if (booleanRuleFieldCodes.contains(field)) {
+      if (op != '==' || value is! bool) {
+        _error('$groupCode: $field requires == and true/false');
+      }
+      return;
+    }
     final isListOp = op == 'in' || op == 'not_in';
     if (field == 'children_count') {
       if (isListOp) {

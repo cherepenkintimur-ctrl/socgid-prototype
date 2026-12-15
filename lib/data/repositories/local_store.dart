@@ -28,19 +28,31 @@ enum ChecklistMark {
 class ChecklistState {
   ChecklistState([Map<String, ChecklistMark>? marks])
     : marks = marks ?? <String, ChecklistMark>{},
+      _documentCodes = marks == null ? <String>{} : marks.keys.toSet(),
       _total = marks?.length ?? 0;
 
   final Map<String, ChecklistMark> marks;
+  final Set<String> _documentCodes;
   int _total;
 
   ChecklistMark? markFor(String documentCode) => marks[documentCode];
 
-  int get haveCount =>
-      marks.values.where((mark) => mark == ChecklistMark.have).length;
+  int get haveCount => marks.entries
+      .where(
+        (entry) =>
+            _documentCodes.contains(entry.key) &&
+            entry.value == ChecklistMark.have,
+      )
+      .length;
 
   int get total => _total;
 
-  double get progress => _total == 0 ? 0 : haveCount / _total;
+  double get progress {
+    if (_total == 0) {
+      return 0;
+    }
+    return (haveCount / _total).clamp(0.0, 1.0);
+  }
 
   bool get isComplete => _total > 0 && haveCount == _total;
 
@@ -48,6 +60,25 @@ class ChecklistState {
     if (total >= 0 && total != _total) {
       _total = total;
     }
+  }
+
+  /// Приводит отметки к актуальному перечню документов меры.
+  ///
+  /// Удаляет отметки по документам, которых больше нет в карточке.
+  /// Возвращает `true`, если состояние изменилось и его нужно сохранить.
+  bool setDocuments(Iterable<String> documentCodes) {
+    final next = documentCodes.toSet();
+    final codesChanged =
+        next.length != _documentCodes.length ||
+        !next.every(_documentCodes.contains);
+    _documentCodes
+      ..clear()
+      ..addAll(next);
+    final marksBefore = marks.length;
+    marks.removeWhere((code, _) => !next.contains(code));
+    final totalChanged = _total != next.length;
+    _total = next.length;
+    return codesChanged || totalChanged || marks.length != marksBefore;
   }
 
   Map<String, dynamic> toJson() {
@@ -123,11 +154,34 @@ class LocalStore {
       return {};
     }
     try {
-      final decoded = jsonDecode(await file.readAsString());
+      var decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map<String, dynamic>) {
         throw const FormatException(
           'Корень файла отметок должен быть объектом.',
         );
+      }
+      final rawVersion = decoded['version'];
+      if (rawVersion is! int) {
+        throw LocalStoreException(
+          'Файл отметок не содержит версию формата. '
+          'Отметки можно очистить и начать заново.',
+        );
+      }
+      if (rawVersion > schemaVersion) {
+        throw LocalStoreException(
+          'Файл отметок создан более новой версией приложения. '
+          'Обновите приложение или очистите отметки.',
+        );
+      }
+      if (rawVersion < schemaVersion) {
+        final migrated = _migrateChecklist(decoded, rawVersion);
+        if (migrated == null) {
+          throw LocalStoreException(
+            'Формат файла отметок не поддерживается. '
+            'Отметки можно очистить и начать заново.',
+          );
+        }
+        decoded = migrated;
       }
       final rawMeasures = decoded['measures'];
       if (rawMeasures is! Map<String, dynamic>) {
@@ -151,6 +205,22 @@ class LocalStore {
         'Не удалось прочитать отметки. Попробуйте ещё раз.',
         error,
       );
+    }
+  }
+
+  /// Миграция старых форматов. Пока актуален только формат 1.
+  ///
+  /// Если для [fromVersion] нет безопасного преобразования, возвращается
+  /// `null`: вызывающий код покажет ошибку и предложит очистить отметки.
+  Map<String, dynamic>? _migrateChecklist(
+    Map<String, dynamic> payload,
+    int fromVersion,
+  ) {
+    switch (fromVersion) {
+      case 1:
+        return payload;
+      default:
+        return null;
     }
   }
 

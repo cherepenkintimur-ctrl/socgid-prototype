@@ -106,7 +106,9 @@ class PublicationFilter {
       visibleInLists: true,
       verificationStale: verificationStale,
       validityConfirmationStale: validityStale,
-      badge: verificationStale || validityStale ? null : 'Проверено',
+      badge: verificationStale || validityStale
+          ? null
+          : 'Проверено командой проекта по официальным источникам',
     );
   }
 

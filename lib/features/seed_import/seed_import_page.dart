@@ -107,7 +107,9 @@ class _SeedImportPageState extends State<SeedImportPage> {
                         ),
                       ),
                       StatusBadge(
-                        label: 'v${session.seed.meta.version}',
+                        label: session.seed.meta.isDraftSeed
+                            ? 'Учебный'
+                            : 'Проверенный',
                         icon: Icons.verified_outlined,
                       ),
                     ],

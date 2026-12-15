@@ -61,6 +61,69 @@ void main() {
     expect(loaded['measure']!.markFor('income'), ChecklistMark.unsure);
   });
 
+  test('удаляет устаревшие отметки после изменения документов меры', () async {
+    final file = File('${directory.path}/${LocalStore.checklistFileName}');
+    await file.writeAsString(
+      '{"version":1,"measures":{"measure":{'
+      '"passport":"have","income":"have","old_doc":"have"}}}',
+    );
+
+    final service = ChecklistService(store);
+    await service.load();
+
+    final state = service.stateFor('measure', const ['passport', 'income']);
+    expect(state.total, 2);
+    expect(state.haveCount, 2);
+    expect(state.progress, 1.0);
+    expect(state.markFor('old_doc'), isNull);
+
+    expect(
+      await service.reconcileMeasure('measure', const ['passport', 'income']),
+      isTrue,
+    );
+
+    final reloaded = ChecklistService(store);
+    await reloaded.load();
+    final saved = reloaded.stateFor('measure', const ['passport', 'income']);
+    expect(saved.total, 2);
+    expect(saved.markFor('passport'), ChecklistMark.have);
+    expect(saved.markFor('old_doc'), isNull);
+  });
+
+  test('не читает файл без версии формата', () async {
+    final file = File('${directory.path}/${LocalStore.checklistFileName}');
+    await file.writeAsString('{"measures":{"measure":{"passport":"have"}}}');
+
+    expect(
+      () => store.loadChecklist(),
+      throwsA(
+        isA<LocalStoreException>().having(
+          (error) => error.message,
+          'message',
+          contains('версию'),
+        ),
+      ),
+    );
+  });
+
+  test('не читает файл более новой версии', () async {
+    final file = File('${directory.path}/${LocalStore.checklistFileName}');
+    await file.writeAsString(
+      '{"version":${LocalStore.schemaVersion + 1},"measures":{}}',
+    );
+
+    expect(
+      () => store.loadChecklist(),
+      throwsA(
+        isA<LocalStoreException>().having(
+          (error) => error.message,
+          'message',
+          contains('более новой'),
+        ),
+      ),
+    );
+  });
+
   test('clearAll удаляет файл и служебные копии', () async {
     final state = ChecklistState({'passport': ChecklistMark.have})..setTotal(1);
     await store.saveChecklist({'measure': state});

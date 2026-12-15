@@ -156,15 +156,7 @@ class HomePage extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                session.versionLabel,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Данные: ${seed.meta.isDraftSeed ? 'учебный набор' : 'проверенный набор'} '
-                'v${seed.meta.version}',
+                'Данные: ${seed.meta.isDraftSeed ? 'учебный набор' : 'проверенный набор'}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

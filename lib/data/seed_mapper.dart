@@ -286,9 +286,10 @@ class SeedMapper {
 
   static Rule _parseRule(Map<String, dynamic> json, String path) {
     final value = json['value'];
-    if (value is! int && value is! String && value is! List) {
+    if (value is! int && value is! String && value is! bool && value is! List) {
       throw FormatException(
-        '$path/value: ожидалось целое число, строка или список.',
+        '$path/value: ожидалось целое число, строка, логическое значение '
+        'или список.',
       );
     }
     final normalizedValue = value is List ? List<Object>.from(value) : value;

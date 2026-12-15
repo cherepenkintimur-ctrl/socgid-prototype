@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../core/app_info.dart';
 import '../data/models/enums.dart';
 import '../data/models/seed_data.dart';
 import '../data/models/territory.dart';
@@ -35,8 +34,6 @@ class SessionContext extends ChangeNotifier {
   Territory? get territory => _seed.territoryByCode[_territoryCode];
 
   SeedStatus get seedStatus => _seed.meta.status;
-
-  String get versionLabel => 'Версия $appVersion ($appBuildNumber)';
 
   /// Применяет импортированный набор данных без перезапуска приложения.
   void replaceSeed(SeedData seed) {

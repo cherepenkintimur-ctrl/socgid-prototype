@@ -14,9 +14,9 @@
     "verification_note": "`_meta.status=verified`: сведения проверены участниками проекта по официальным источникам; сотрудники КСЗН как проверяющие не указаны. `verified_at` — дата проверки. `validity_confirmed=true` подтверждает действие меры при отсутствии дат начала и окончания; официальное подтверждение КСЗН не проводилось. `manual_check_required=false` означает, что обязательных ручных проверок перед публикацией не осталось.",
     "demo_note": "Демонстрационные записи demo_archived и demo_expired в релизный seed не входят.",
     "publication_rule": "published: status=published, verification_status=verified, verified_at и verified_by заполнены, validity_confirmed_at обязателен при validity_confirmed; training допустим только при meta.status=draft_seed",
-    "updated_at": "2026-12-07T12:00:00Z",
-    "rule_count": 12,
-    "group_count": 8,
+    "updated_at": "2026-12-15T00:00:00Z",
+    "rule_count": 18,
+    "group_count": 11,
     "measure_count": 11,
     "source_count": 11,
     "contacts": {
@@ -488,10 +488,10 @@
           "operator": "AND",
           "rules": [
             {
-              "field": "children_count",
-              "op": ">=",
-              "value": 1,
-              "description": "В семье есть хотя бы один ребёнок",
+              "field": "child_has_disability_or_hiv",
+              "op": "==",
+              "value": true,
+              "description": "Есть совместно проживающий ребёнок до 18 лет с инвалидностью или ВИЧ-инфекцией",
               "sort_order": 1,
               "group_code": "rg_child_benefit_1"
             }
@@ -507,7 +507,6 @@
       "valid_from": null,
       "valid_to": null,
       "manual_check_required": false,
-      "manual_check_note": null,
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -596,8 +595,16 @@
               "field": "children_count",
               "op": ">=",
               "value": 1,
-              "description": "В семье есть хотя бы один ребёнок",
+              "description": "В семье есть ребёнок",
               "sort_order": 1,
+              "group_code": "rg_birth_benefit_1"
+            },
+            {
+              "field": "newborn_under_6_months",
+              "op": "==",
+              "value": true,
+              "description": "Срок обращения — не позднее 6 месяцев со дня рождения",
+              "sort_order": 2,
               "group_code": "rg_birth_benefit_1"
             }
           ],
@@ -612,7 +619,6 @@
       "valid_from": null,
       "valid_to": null,
       "manual_check_required": false,
-      "manual_check_note": null,
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -725,7 +731,6 @@
       "valid_from": null,
       "valid_to": null,
       "manual_check_required": false,
-      "manual_check_note": null,
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -841,7 +846,6 @@
       "valid_from": null,
       "valid_to": null,
       "manual_check_required": false,
-      "manual_check_note": null,
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -943,15 +947,31 @@
           "code": "src_housing_subsidy_1"
         }
       ],
-      "rule_groups": [],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "housing_costs_exceed_limit",
+              "op": "==",
+              "value": true,
+              "description": "Расходы на ЖКУ превышают максимально допустимую долю дохода",
+              "sort_order": 1,
+              "group_code": "rg_housing_subsidy_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_housing_subsidy_1"
+        }
+      ],
       "status": "published",
       "verified_at": "2026-12-03",
       "verified_by": "Черепенькин Т.А., Ударцев С.А.",
       "verification_status": "verified",
       "valid_from": null,
       "valid_to": null,
-      "manual_check_required": false,
-      "manual_check_note": null,
+      "manual_check_required": true,
+      "manual_check_note": "Размер расходов на ЖКУ, состав семьи и среднедушевой доход проверяются в КСЗН.",
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -1094,8 +1114,8 @@
       "verification_status": "verified",
       "valid_from": null,
       "valid_to": null,
-      "manual_check_required": false,
-      "manual_check_note": null,
+      "manual_check_required": true,
+      "manual_check_note": "Льготную категорию и документы, подтверждающие право, проверяют в КСЗН.",
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -1176,15 +1196,31 @@
           "code": "src_social_help_low_income_1"
         }
       ],
-      "rule_groups": [],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "income_below_minimum",
+              "op": "==",
+              "value": true,
+              "description": "Среднедушевой доход ниже прожиточного минимума",
+              "sort_order": 1,
+              "group_code": "rg_social_help_low_income_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_social_help_low_income_1"
+        }
+      ],
       "status": "published",
       "verified_at": "2026-12-03",
       "verified_by": "Черепенькин Т.А., Ударцев С.А.",
       "verification_status": "verified",
       "valid_from": null,
       "valid_to": null,
-      "manual_check_required": false,
-      "manual_check_note": null,
+      "manual_check_required": true,
+      "manual_check_note": "Доход, состав семьи и документы о доходах проверяются в КСЗН.",
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -1294,6 +1330,14 @@
           "operator": "AND",
           "rules": [
             {
+              "field": "difficult_life_situation",
+              "op": "==",
+              "value": true,
+              "description": "Семья находится в трудной жизненной ситуации",
+              "sort_order": 1,
+              "group_code": "rg_targeted_family_help_1"
+            },
+            {
               "field": "age_group",
               "op": "in",
               "value": [
@@ -1301,7 +1345,7 @@
                 "60_plus"
               ],
               "description": "Заявитель — совершеннолетний гражданин",
-              "sort_order": 1,
+              "sort_order": 2,
               "group_code": "rg_targeted_family_help_1"
             }
           ],
@@ -1315,8 +1359,8 @@
       "verification_status": "verified",
       "valid_from": null,
       "valid_to": null,
-      "manual_check_required": false,
-      "manual_check_note": null,
+      "manual_check_required": true,
+      "manual_check_note": "Решение принимает комиссия КСЗН; обстоятельства и состав семьи проверяются.",
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -1428,8 +1472,8 @@
       "verification_status": "verified",
       "valid_from": null,
       "valid_to": null,
-      "manual_check_required": false,
-      "manual_check_note": null,
+      "manual_check_required": true,
+      "manual_check_note": "Нуждаемость в социальном обслуживании определяется по заявлению и акту обследования.",
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -1510,15 +1554,39 @@
           "code": "src_funeral_benefit_1"
         }
       ],
-      "rule_groups": [],
+      "rule_groups": [
+        {
+          "operator": "AND",
+          "rules": [
+            {
+              "field": "burial_ground_exists",
+              "op": "==",
+              "value": true,
+              "description": "Есть основание: умерший был застрахован или получал пенсию либо особый случай",
+              "sort_order": 1,
+              "group_code": "rg_funeral_benefit_1"
+            },
+            {
+              "field": "burial_applicant",
+              "op": "==",
+              "value": true,
+              "description": "Заявитель организует погребение или действует через службу",
+              "sort_order": 2,
+              "group_code": "rg_funeral_benefit_1"
+            }
+          ],
+          "sort_order": 1,
+          "code": "rg_funeral_benefit_1"
+        }
+      ],
       "status": "published",
       "verified_at": "2026-12-03",
       "verified_by": "Черепенькин Т.А., Ударцев С.А.",
       "verification_status": "verified",
       "valid_from": null,
       "valid_to": null,
-      "manual_check_required": false,
-      "manual_check_note": null,
+      "manual_check_required": true,
+      "manual_check_note": "Страховой статус, пенсионное дело и медицинские документы проверяются в КСЗН и СФР.",
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",
@@ -1604,13 +1672,10 @@
           "operator": "AND",
           "rules": [
             {
-              "field": "beneficiary_category",
-              "op": "in",
-              "value": [
-                "veteran",
-                "other"
-              ],
-              "description": "Отдельные категории граждан за особые заслуги",
+              "field": "special_merit",
+              "op": "==",
+              "value": true,
+              "description": "Есть особая заслуга, предусмотренная Законом № 8-ОЗ",
               "sort_order": 1,
               "group_code": "rg_kuzbass_pension_1"
             }
@@ -1625,8 +1690,8 @@
       "verification_status": "verified",
       "valid_from": null,
       "valid_to": null,
-      "manual_check_required": false,
-      "manual_check_note": null,
+      "manual_check_required": true,
+      "manual_check_note": "Категорию и документы о наградах или званиях проверяют в КСЗН.",
       "validity_confirmed": true,
       "validity_confirmed_at": "2026-12-03",
       "created_at": "2026-11-29T00:00:00Z",

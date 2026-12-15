@@ -28,29 +28,60 @@ class SelectionPage extends StatefulWidget {
 }
 
 class _SelectionPageState extends State<SelectionPage> {
-  static const int _questionCount = 3;
-
+  /// Вопросы строятся только по тем условиям, которые есть в правилах
+  /// отобранных мер. Так пользователь не отвечает на лишние вопросы.
+  late final List<RuleField> _questions;
+  final Map<RuleField, Object?> _answers = {};
   int _step = 0;
-  int? _childrenCount;
-  AgeGroup? _ageGroup;
-  BeneficiaryCategory? _beneficiaryCategory;
   bool _prefilledFromProfile = false;
+
+  int get _questionCount => _questions.length;
 
   @override
   void initState() {
     super.initState();
+    final session = context.read<SessionContext>();
+    final fields = <RuleField>{};
+    for (final item in session.catalog.situationMeasures(
+      widget.request.situationCode,
+      session.territoryCode,
+    )) {
+      for (final group in item.measure.ruleGroups) {
+        for (final rule in group.rules) {
+          fields.add(rule.field);
+        }
+      }
+    }
+    _questions = fields.toList()
+      ..sort((first, second) => first.index.compareTo(second.index));
+
     final profile = context.read<ProfileService>().profile;
-    _childrenCount = profile.childrenCount;
-    _ageGroup = profile.ageGroup;
-    _beneficiaryCategory = profile.beneficiaryCategory;
+    _answers[RuleField.childrenCount] = profile.childrenCount;
+    _answers[RuleField.ageGroup] = profile.ageGroup;
+    _answers[RuleField.beneficiaryCategory] = profile.beneficiaryCategory;
     _prefilledFromProfile = profile.hasAnswers;
   }
 
   SelectionProfile get _profile => SelectionProfile(
-    childrenCount: _childrenCount,
-    ageGroup: _ageGroup,
-    beneficiaryCategory: _beneficiaryCategory,
+    childrenCount: _answers[RuleField.childrenCount] as int?,
+    ageGroup: _answers[RuleField.ageGroup] as AgeGroup?,
+    beneficiaryCategory:
+        _answers[RuleField.beneficiaryCategory] as BeneficiaryCategory?,
+    incomeBelowMinimum: _answers[RuleField.incomeBelowMinimum] as bool?,
+    childHasDisabilityOrHiv:
+        _answers[RuleField.childHasDisabilityOrHiv] as bool?,
+    newbornUnder6Months: _answers[RuleField.newbornUnder6Months] as bool?,
+    difficultLifeSituation: _answers[RuleField.difficultLifeSituation] as bool?,
+    housingCostsExceedLimit:
+        _answers[RuleField.housingCostsExceedLimit] as bool?,
+    burialGroundExists: _answers[RuleField.burialGroundExists] as bool?,
+    burialApplicant: _answers[RuleField.burialApplicant] as bool?,
+    specialMerit: _answers[RuleField.specialMerit] as bool?,
   );
+
+  void _setAnswer(RuleField field, Object? value) {
+    setState(() => _answers[field] = value);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,13 +148,14 @@ class _SelectionPageState extends State<SelectionPage> {
           ],
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: (_step + 1) / _questionCount,
-            minHeight: 8,
+        if (_questionCount > 0)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: (_step + 1) / _questionCount,
+              minHeight: 8,
+            ),
           ),
-        ),
         if (_prefilledFromProfile) ...[
           const Gap(12),
           _NoticeBanner(
@@ -138,21 +170,7 @@ class _SelectionPageState extends State<SelectionPage> {
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: switch (_step) {
-              0 => _ChildrenQuestion(
-                selected: _childrenCount,
-                onSelected: (value) => setState(() => _childrenCount = value),
-              ),
-              1 => _AgeQuestion(
-                selected: _ageGroup,
-                onSelected: (value) => setState(() => _ageGroup = value),
-              ),
-              _ => _CategoryQuestion(
-                selected: _beneficiaryCategory,
-                onSelected: (value) =>
-                    setState(() => _beneficiaryCategory = value),
-              ),
-            },
+            child: _buildQuestionBody(_questions[_step]),
           ),
         ),
         const Gap(12),
@@ -211,28 +229,48 @@ class _SelectionPageState extends State<SelectionPage> {
     );
   }
 
-  void _nextStep() {
-    if (_step < _questionCount - 1) {
-      setState(() => _step += 1);
-    } else {
-      setState(() => _step = _questionCount);
+  Widget _buildQuestionBody(RuleField field) {
+    switch (field) {
+      case RuleField.childrenCount:
+        return _ChildrenQuestion(
+          selected: _answers[field] as int?,
+          onSelected: (value) => _setAnswer(field, value),
+        );
+      case RuleField.ageGroup:
+        return _AgeQuestion(
+          selected: _answers[field] as AgeGroup?,
+          onSelected: (value) => _setAnswer(field, value),
+        );
+      case RuleField.beneficiaryCategory:
+        return _CategoryQuestion(
+          selected: _answers[field] as BeneficiaryCategory?,
+          onSelected: (value) => _setAnswer(field, value),
+        );
+      default:
+        return _BooleanQuestion(
+          field: field,
+          selected: _answers[field] as bool?,
+          onSelected: (value) => _setAnswer(field, value),
+        );
     }
   }
 
-  void _skipQuestion() {
+  void _nextStep() {
     setState(() {
-      switch (_step) {
-        case 0:
-          _childrenCount = null;
-        case 1:
-          _ageGroup = null;
-        case 2:
-          _beneficiaryCategory = null;
-      }
-      if (_step < _questionCount - 1) {
+      if (_step < _questionCount) {
         _step += 1;
-      } else {
-        _step = _questionCount;
+      }
+    });
+  }
+
+  void _skipQuestion() {
+    if (_questionCount == 0) {
+      return;
+    }
+    setState(() {
+      _answers[_questions[_step]] = null;
+      if (_step < _questionCount) {
+        _step += 1;
       }
     });
   }
@@ -246,6 +284,10 @@ class _SelectionPageState extends State<SelectionPage> {
     final service = context.read<ProfileService>();
     final current = service.profile;
     final now = DateTime.now().toUtc();
+    final childrenCount = _answers[RuleField.childrenCount] as int?;
+    final ageGroup = _answers[RuleField.ageGroup] as AgeGroup?;
+    final beneficiaryCategory =
+        _answers[RuleField.beneficiaryCategory] as BeneficiaryCategory?;
     final entry = SelectionHistoryEntry(
       id: 'sel_${now.microsecondsSinceEpoch}',
       createdAt: now,
@@ -253,17 +295,17 @@ class _SelectionPageState extends State<SelectionPage> {
       situationTitle: situation.title,
       eligibleCodes: [for (final item in eligible) item.measure.code],
       needsCheckCodes: [for (final item in needsCheck) item.measure.code],
-      childrenCount: _childrenCount,
-      ageGroup: _ageGroup,
-      beneficiaryCategory: _beneficiaryCategory,
+      childrenCount: childrenCount,
+      ageGroup: ageGroup,
+      beneficiaryCategory: beneficiaryCategory,
     );
     final history = [entry, ...current.selectionHistory];
     final saved = await service.save(
       UserProfile(
         name: current.name,
-        childrenCount: _childrenCount,
-        ageGroup: _ageGroup,
-        beneficiaryCategory: _beneficiaryCategory,
+        childrenCount: childrenCount,
+        ageGroup: ageGroup,
+        beneficiaryCategory: beneficiaryCategory,
         territoryCode: session.territoryCode,
         favoriteMeasureCodes: current.favoriteMeasureCodes,
         selectionHistory: history.length > ProfileService.maxHistoryEntries
@@ -369,24 +411,11 @@ class _SelectionPageState extends State<SelectionPage> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _AnswerChip(
-                      icon: Icons.child_care_outlined,
-                      label: _childrenCount == null
-                          ? 'Дети: не знаю'
-                          : 'Дети: ${_childrenCount == 4 ? '4 и более' : _childrenCount}',
-                    ),
-                    _AnswerChip(
-                      icon: Icons.cake_outlined,
-                      label: _ageGroup == null
-                          ? 'Возраст: не знаю'
-                          : 'Возраст: ${_ageGroup!.label}',
-                    ),
-                    _AnswerChip(
-                      icon: Icons.badge_outlined,
-                      label: _beneficiaryCategory == null
-                          ? 'Категория: не знаю'
-                          : 'Категория: ${_beneficiaryCategory!.label}',
-                    ),
+                    for (final field in _questions)
+                      _AnswerChip(
+                        icon: field.icon,
+                        label: field.answerText(_answers[field]),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -556,8 +585,8 @@ class _ChildrenQuestion extends StatelessWidget {
         Text('Сколько детей до 18 лет?', style: theme.textTheme.titleLarge),
         const SizedBox(height: 6),
         Text(
-          'Считайте детей, которые живут в семье. '
-          'Если ребёнку 18–23 года и он учится очно, это уточняется в КСЗН.',
+          'Считайте детей до 18 лет, а также детей до 23 лет, если они '
+          'учатся очно. Если не уверены, выберите «Не знаю».',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -645,6 +674,52 @@ class _CategoryQuestion extends StatelessWidget {
             selected: selected == category,
             onTap: () => onSelected(category),
           ),
+        _OptionTile(
+          label: 'Не знаю',
+          selected: selected == null,
+          onTap: () => onSelected(null),
+        ),
+      ],
+    );
+  }
+}
+
+class _BooleanQuestion extends StatelessWidget {
+  const _BooleanQuestion({
+    required this.field,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final RuleField field;
+  final bool? selected;
+  final ValueChanged<bool?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(field.questionTitle, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 6),
+        Text(
+          field.questionHelp,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        _OptionTile(
+          label: 'Да',
+          selected: selected == true,
+          onTap: () => onSelected(true),
+        ),
+        _OptionTile(
+          label: 'Нет',
+          selected: selected == false,
+          onTap: () => onSelected(false),
+        ),
         _OptionTile(
           label: 'Не знаю',
           selected: selected == null,
@@ -1046,5 +1121,103 @@ class _NoticeBanner extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+extension _RuleFieldPresentation on RuleField {
+  IconData get icon => switch (this) {
+    RuleField.childrenCount => Icons.child_care_outlined,
+    RuleField.ageGroup => Icons.cake_outlined,
+    RuleField.beneficiaryCategory => Icons.badge_outlined,
+    RuleField.incomeBelowMinimum => Icons.payments_outlined,
+    RuleField.childHasDisabilityOrHiv => Icons.medical_information_outlined,
+    RuleField.newbornUnder6Months => Icons.child_friendly_outlined,
+    RuleField.difficultLifeSituation => Icons.support_outlined,
+    RuleField.housingCostsExceedLimit => Icons.home_outlined,
+    RuleField.burialGroundExists => Icons.receipt_long_outlined,
+    RuleField.burialApplicant => Icons.person_outline,
+    RuleField.specialMerit => Icons.military_tech_outlined,
+  };
+
+  String get questionTitle => switch (this) {
+    RuleField.childrenCount => 'Сколько детей воспитывается в семье?',
+    RuleField.ageGroup => 'Сколько вам лет?',
+    RuleField.beneficiaryCategory => 'Есть льготная категория?',
+    RuleField.incomeBelowMinimum => 'Доход ниже прожиточного минимума?',
+    RuleField.childHasDisabilityOrHiv =>
+      'Есть ребёнок с инвалидностью или ВИЧ?',
+    RuleField.newbornUnder6Months => 'Ребёнку ещё нет 6 месяцев?',
+    RuleField.difficultLifeSituation =>
+      'Семья оказалась в трудной жизненной ситуации?',
+    RuleField.housingCostsExceedLimit =>
+      'Расходы на ЖКУ превышают допустимую долю дохода?',
+    RuleField.burialGroundExists => 'Есть основание для пособия на погребение?',
+    RuleField.burialApplicant => 'Вы организуете погребение?',
+    RuleField.specialMerit => 'Есть особая заслуга по Закону № 8-ОЗ?',
+  };
+
+  String get questionHelp => switch (this) {
+    RuleField.childrenCount =>
+      'Считайте детей до 18 лет, а также детей до 23 лет, если они '
+          'учатся очно. Если не уверены, выберите «Не знаю».',
+    RuleField.ageGroup =>
+      'Возрастную группу выбирает пользователь. Приложение не вычисляет '
+          'её по дате рождения.',
+    RuleField.beneficiaryCategory =>
+      'Это категория заявителя, а не тема меры. Если подходящей категории '
+          'нет, выберите «Нет льготной категории» или «Не знаю».',
+    RuleField.incomeBelowMinimum =>
+      'Сравните среднедушевой доход семьи с прожиточным минимумом в '
+          'Кузбассе. Точный расчёт делает КСЗН.',
+    RuleField.childHasDisabilityOrHiv =>
+      'Ребёнок должен проживать с вами и быть младше 18 лет. Нужны '
+          'документы об инвалидности или ВИЧ-инфекции.',
+    RuleField.newbornUnder6Months =>
+      'Срок обращения за единовременным пособием при рождении — не позднее '
+          '6 месяцев со дня рождения.',
+    RuleField.difficultLifeSituation =>
+      'Например, потеря дохода, жилья или тяжёлая болезнь. Решение принимает '
+          'комиссия КСЗН.',
+    RuleField.housingCostsExceedLimit =>
+      'Учитываются расходы на жилое помещение и коммунальные услуги и '
+          'максимально допустимая доля дохода семьи. Точный расчёт — в КСЗН.',
+    RuleField.burialGroundExists =>
+      'Умерший подлежал обязательному социальному страхованию или получал '
+          'пенсию; также учитываются мертворождение и смерть ребёнка в первые '
+          '28 дней жизни.',
+    RuleField.burialApplicant =>
+      'Пособие оформляет гражданин, взявший на себя обязанность осуществить '
+          'погребение, или специализированная служба.',
+    RuleField.specialMerit =>
+      'Герои РФ, СССР и Социалистического Труда, полные кавалеры орденов '
+          'Славы и Трудовой Славы, лица с почётными званиями и иные категории '
+          'по Закону № 8-ОЗ.',
+  };
+
+  String get shortLabel => switch (this) {
+    RuleField.childrenCount => 'Дети',
+    RuleField.ageGroup => 'Возраст',
+    RuleField.beneficiaryCategory => 'Категория',
+    RuleField.incomeBelowMinimum => 'Доход',
+    RuleField.childHasDisabilityOrHiv => 'Ребёнок с инвалидностью или ВИЧ',
+    RuleField.newbornUnder6Months => 'Ребёнку нет 6 месяцев',
+    RuleField.difficultLifeSituation => 'Трудная жизненная ситуация',
+    RuleField.housingCostsExceedLimit => 'Расходы на ЖКУ',
+    RuleField.burialGroundExists => 'Основание для пособия',
+    RuleField.burialApplicant => 'Организация погребения',
+    RuleField.specialMerit => 'Особые заслуги',
+  };
+
+  String answerText(Object? value) {
+    if (value == null) {
+      return '$shortLabel: не знаю';
+    }
+    return switch (this) {
+      RuleField.childrenCount => 'Дети: ${value == 4 ? '4 и более' : value}',
+      RuleField.ageGroup => 'Возраст: ${(value as AgeGroup).label}',
+      RuleField.beneficiaryCategory =>
+        'Категория: ${(value as BeneficiaryCategory).label}',
+      _ => '$shortLabel: ${(value as bool) ? 'да' : 'нет'}',
+    };
   }
 }

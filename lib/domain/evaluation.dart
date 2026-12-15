@@ -50,7 +50,11 @@ MeasureEvaluation evaluateMeasure({
     status = EligibilityStatus.needsCheck;
   }
 
-  if (rules.result.isUnknown) {
+  if (!rules.hasGroups) {
+    notes.add(
+      'Условия подбора не заданы. Право на меру нужно уточнить в КСЗН.',
+    );
+  } else if (rules.result.isUnknown) {
     final missing = rules.unknownRules
         .map((rule) => rule.rule.field.label.toLowerCase())
         .toSet()

@@ -28,8 +28,8 @@ void main() {
       expect(report.stats['situations'], 6);
       expect(report.stats['documents'], 30);
       expect(report.stats['measures'], 11);
-      expect(report.stats['ruleGroups'], 8);
-      expect(report.stats['rules'], 12);
+      expect(report.stats['ruleGroups'], 11);
+      expect(report.stats['rules'], 18);
       expect(report.stats['sources'], 11);
       expect(report.stats['training'] ?? 0, 0);
       expect(report.warnings, hasLength(1), reason: report.toText());
@@ -93,6 +93,27 @@ void main() {
       expect(report.errors, isEmpty, reason: report.toText());
       expect(report.releaseMode, isTrue);
       expect(report.toText(), isNot(contains('RELEASE BLOCKED')));
+    });
+
+    test('опубликованная мера без правил и ручной проверки отклоняется', () {
+      final broken = jsonDecode(jsonEncode(seedJson)) as Map<String, dynamic>;
+      final first =
+          (broken['measures'] as List<dynamic>).first as Map<String, dynamic>;
+      first['rule_groups'] = <Object>[];
+      first['manual_check_required'] = false;
+      first['manual_check_note'] = null;
+
+      final report = SeedValidator.validate(
+        broken,
+        today: DateTime(2026, 12, 3),
+      );
+
+      expect(report.hasErrors, isTrue);
+      expect(
+        report.errors.any((error) => error.contains('no rules')),
+        isTrue,
+        reason: report.toText(),
+      );
     });
 
     test('seed проверяется без привязки к текущей дате запуска', () {

@@ -100,7 +100,30 @@ enum RuleOperator {
 enum RuleField {
   childrenCount('children_count', 'Число детей'),
   ageGroup('age_group', 'Возраст заявителя'),
-  beneficiaryCategory('beneficiary_category', 'Категория заявителя');
+  beneficiaryCategory('beneficiary_category', 'Категория заявителя'),
+  incomeBelowMinimum(
+    'income_below_minimum',
+    'Доход ниже прожиточного минимума',
+  ),
+  childHasDisabilityOrHiv(
+    'child_has_disability_or_hiv',
+    'Ребёнок с инвалидностью или ВИЧ',
+  ),
+  newbornUnder6Months('newborn_under_6_months', 'Ребёнку нет 6 месяцев'),
+  difficultLifeSituation(
+    'difficult_life_situation',
+    'Трудная жизненная ситуация',
+  ),
+  housingCostsExceedLimit(
+    'housing_costs_exceed_limit',
+    'Расходы на ЖКУ выше допустимой доли',
+  ),
+  burialGroundExists(
+    'burial_ground_exists',
+    'Основание для пособия на погребение',
+  ),
+  burialApplicant('burial_applicant', 'Заявитель организует погребение'),
+  specialMerit('special_merit', 'Особые заслуги по Закону № 8-ОЗ');
 
   const RuleField(this.code, this.label);
 
@@ -224,6 +247,25 @@ const Set<String> ruleFieldCodes = {
   'children_count',
   'age_group',
   'beneficiary_category',
+  'income_below_minimum',
+  'child_has_disability_or_hiv',
+  'newborn_under_6_months',
+  'difficult_life_situation',
+  'housing_costs_exceed_limit',
+  'burial_ground_exists',
+  'burial_applicant',
+  'special_merit',
+};
+
+const Set<String> booleanRuleFieldCodes = {
+  'income_below_minimum',
+  'child_has_disability_or_hiv',
+  'newborn_under_6_months',
+  'difficult_life_situation',
+  'housing_costs_exceed_limit',
+  'burial_ground_exists',
+  'burial_applicant',
+  'special_merit',
 };
 
 const Set<String> ruleOpCodes = {'>=', '<=', '==', 'in', 'not_in'};

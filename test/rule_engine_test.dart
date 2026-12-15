@@ -181,10 +181,75 @@ void main() {
       expect(result.result, TriState.unknown);
     });
 
-    test('мера без групп считается подходящей', () {
+    test('мера без групп требует уточнения, а не считается подходящей', () {
       final result = engine.evaluate(buildMeasure(), const SelectionProfile());
-      expect(result.result, TriState.yes);
+      expect(result.result, TriState.unknown);
       expect(result.hasGroups, isFalse);
+    });
+
+    test('логическое условие: true, false и «не знаю»', () {
+      final measure = buildMeasure(
+        ruleGroups: [
+          buildGroup(
+            rules: [
+              buildRule(
+                field: RuleField.newbornUnder6Months,
+                op: RuleOp.eq,
+                value: true,
+                description: 'Ребёнку нет 6 месяцев',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      expect(
+        engine
+            .evaluate(
+              measure,
+              const SelectionProfile(newbornUnder6Months: true),
+            )
+            .result,
+        TriState.yes,
+      );
+      expect(
+        engine
+            .evaluate(
+              measure,
+              const SelectionProfile(newbornUnder6Months: false),
+            )
+            .result,
+        TriState.no,
+      );
+      expect(
+        engine.evaluate(measure, const SelectionProfile()).result,
+        TriState.unknown,
+      );
+    });
+
+    test('неподтверждённое обязательное условие не даёт «Подходит»', () {
+      final measure = buildMeasure(
+        ruleGroups: [
+          buildGroup(
+            rules: [
+              buildRule(
+                field: RuleField.incomeBelowMinimum,
+                op: RuleOp.eq,
+                value: true,
+                description: 'Доход ниже прожиточного минимума',
+              ),
+            ],
+          ),
+        ],
+      );
+      final evaluation = evaluateMeasure(
+        measure: measure,
+        profile: const SelectionProfile(),
+        publication: publication.check(measure),
+        engine: engine,
+      );
+      expect(evaluation.status, EligibilityStatus.needsCheck);
+      expect(evaluation.isEligible, isFalse);
     });
   });
 

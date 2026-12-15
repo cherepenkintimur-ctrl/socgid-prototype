@@ -60,8 +60,11 @@ class RuleEngine {
     final groups = measure.sortedRuleGroups
         .map((group) => _evaluateGroup(group, profile))
         .toList(growable: false);
+    // Пустой набор условий означает, что приложение не может подтвердить
+    // право на меру. Такой результат должен уходить в «Нужно уточнить»,
+    // а не превращаться в «Подходит» по умолчанию.
     final overall = groups.isEmpty
-        ? TriState.yes
+        ? TriState.unknown
         : andAll(groups.map((group) => group.result));
     return RuleEvaluation(result: overall, groups: groups);
   }
@@ -100,6 +103,14 @@ class RuleEngine {
       RuleField.childrenCount => profile.childrenCount,
       RuleField.ageGroup => profile.ageGroup?.code,
       RuleField.beneficiaryCategory => profile.beneficiaryCategory?.code,
+      RuleField.incomeBelowMinimum => profile.incomeBelowMinimum,
+      RuleField.childHasDisabilityOrHiv => profile.childHasDisabilityOrHiv,
+      RuleField.newbornUnder6Months => profile.newbornUnder6Months,
+      RuleField.difficultLifeSituation => profile.difficultLifeSituation,
+      RuleField.housingCostsExceedLimit => profile.housingCostsExceedLimit,
+      RuleField.burialGroundExists => profile.burialGroundExists,
+      RuleField.burialApplicant => profile.burialApplicant,
+      RuleField.specialMerit => profile.specialMerit,
     };
   }
 
@@ -121,6 +132,9 @@ class RuleEngine {
           return fieldValue == expected ? TriState.yes : TriState.no;
         }
         if (fieldValue is String && expected is String) {
+          return fieldValue == expected ? TriState.yes : TriState.no;
+        }
+        if (fieldValue is bool && expected is bool) {
           return fieldValue == expected ? TriState.yes : TriState.no;
         }
         return TriState.unknown;

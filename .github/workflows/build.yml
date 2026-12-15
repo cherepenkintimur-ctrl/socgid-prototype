@@ -7,6 +7,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Тип сборки: release или debug'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - debug
 
 permissions:
   contents: write
@@ -58,10 +67,18 @@ jobs:
       - name: Determine build mode
         id: mode
         shell: bash
+        env:
+          INPUT_BUILD_TYPE: ${{ inputs.build_type }}
         run: |
           VERSION="$(awk '/^version:/ {print $2}' pubspec.yaml | cut -d+ -f1)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          WANT_RELEASE=false
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            WANT_RELEASE=true
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$INPUT_BUILD_TYPE" == release ]]; then
+            WANT_RELEASE=true
+          fi
+          if [[ "$WANT_RELEASE" == true ]]; then
             if dart run tool/validate_seed.dart --release; then
               echo "build_type=release" >> "$GITHUB_OUTPUT"
               echo "Release gate passed; release APK will be built."

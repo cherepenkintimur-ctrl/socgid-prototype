@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -13,13 +15,33 @@ import '../../widgets/section_header.dart';
 import '../print/print_service.dart';
 
 /// Локальный чек-лист документов по одной мере.
-class ChecklistPage extends StatelessWidget {
+class ChecklistPage extends StatefulWidget {
   const ChecklistPage({super.key, required this.measure});
 
   final Measure measure;
 
   @override
+  State<ChecklistPage> createState() => _ChecklistPageState();
+}
+
+class _ChecklistPageState extends State<ChecklistPage> {
+  bool _reconciled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_reconciled) {
+      return;
+    }
+    _reconciled = true;
+    final service = context.read<ChecklistService>();
+    final codes = widget.measure.documents.map((link) => link.documentCode);
+    unawaited(service.reconcileMeasure(widget.measure.code, codes));
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final measure = widget.measure;
     final session = context.watch<SessionContext>();
     final service = context.watch<ChecklistService>();
     final theme = Theme.of(context);
@@ -203,7 +225,7 @@ class ChecklistPage extends StatelessWidget {
     if (confirmed != true) {
       return;
     }
-    final success = await service.resetMeasure(measure.code);
+    final success = await service.resetMeasure(widget.measure.code);
     if (!context.mounted) {
       return;
     }

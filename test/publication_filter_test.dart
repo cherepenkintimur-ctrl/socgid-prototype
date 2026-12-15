@@ -42,16 +42,16 @@ void main() {
     expect(verifiedCheck.visibleInLists, isFalse);
   });
 
-  test('verified виден и получает бейдж «Проверено»', () {
+  test('verified виден и получает бейдж проверки командой проекта', () {
     final measure = buildMeasure(
       verificationStatus: VerificationStatus.verified,
       verifiedAt: DateTime(2026, 11, 1),
-      verifiedBy: 'Специалист КСЗН',
+      verifiedBy: 'Черепенькин Т.А., Ударцев С.А.',
     );
     final check = verifiedFilter.check(measure);
     expect(check.state, MeasureAccessState.visible);
     expect(check.visibleInLists, isTrue);
-    expect(check.badge, 'Проверено');
+    expect(check.badge, 'Проверено командой проекта по официальным источникам');
     expect(check.hasStaleWarning, isFalse);
   });
 

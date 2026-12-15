@@ -9,6 +9,7 @@ class ChecklistService extends ChangeNotifier {
   final LocalStore store;
 
   Map<String, ChecklistState> _states = {};
+  final Set<String> _dirtyMeasures = {};
   bool _loading = false;
   bool _loaded = false;
   String? _error;
@@ -25,9 +26,11 @@ class ChecklistService extends ChangeNotifier {
     notifyListeners();
     try {
       _states = await store.loadChecklist();
+      _dirtyMeasures.clear();
       _error = null;
     } on LocalStoreException catch (error) {
       _states = {};
+      _dirtyMeasures.clear();
       _error = error.message;
     } finally {
       _loading = false;
@@ -38,8 +41,38 @@ class ChecklistService extends ChangeNotifier {
 
   ChecklistState stateFor(String measureCode, Iterable<String> documentCodes) {
     final state = _states.putIfAbsent(measureCode, ChecklistState.new);
-    state.setTotal(documentCodes.length);
+    if (state.setDocuments(documentCodes)) {
+      _dirtyMeasures.add(measureCode);
+    }
     return state;
+  }
+
+  /// Удаляет отметки по документам, которых больше нет в актуальной мере,
+  /// и сохраняет очищенное состояние. Вызывается при открытии чек-листа.
+  Future<bool> reconcileMeasure(
+    String measureCode,
+    Iterable<String> documentCodes,
+  ) async {
+    final state = _states[measureCode];
+    if (state == null) {
+      return true;
+    }
+    final changed = state.setDocuments(documentCodes);
+    final dirty = _dirtyMeasures.remove(measureCode) || changed;
+    if (!dirty) {
+      return true;
+    }
+    notifyListeners();
+    try {
+      await store.saveChecklist(_states);
+      _error = null;
+      return true;
+    } on LocalStoreException catch (error) {
+      _dirtyMeasures.add(measureCode);
+      _error = error.message;
+      notifyListeners();
+      return false;
+    }
   }
 
   Future<bool> setMark(
@@ -54,6 +87,7 @@ class ChecklistService extends ChangeNotifier {
     notifyListeners();
     try {
       await store.saveChecklist(_states);
+      _dirtyMeasures.remove(measureCode);
       _error = null;
       return true;
     } on LocalStoreException catch (error) {
@@ -70,6 +104,7 @@ class ChecklistService extends ChangeNotifier {
 
   Future<bool> resetMeasure(String measureCode) async {
     final previous = _states.remove(measureCode);
+    _dirtyMeasures.remove(measureCode);
     notifyListeners();
     try {
       await store.saveChecklist(_states);
@@ -87,7 +122,9 @@ class ChecklistService extends ChangeNotifier {
 
   Future<bool> clearAll() async {
     final previous = _states;
+    final previousDirty = {..._dirtyMeasures};
     _states = {};
+    _dirtyMeasures.clear();
     notifyListeners();
     try {
       await store.clearAll();
@@ -95,6 +132,9 @@ class ChecklistService extends ChangeNotifier {
       return true;
     } on LocalStoreException catch (error) {
       _states = previous;
+      _dirtyMeasures
+        ..clear()
+        ..addAll(previousDirty);
       _error = error.message;
       notifyListeners();
       return false;
