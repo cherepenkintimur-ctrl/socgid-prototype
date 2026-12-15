@@ -46,7 +46,7 @@ void main() {
     final measure = buildMeasure(
       verificationStatus: VerificationStatus.verified,
       verifiedAt: DateTime(2026, 11, 1),
-      verifiedBy: 'Черепенькин Т.А., Ударцев С.А.',
+      verifiedBy: 'Черепенькин Т.А., Ударцев Степан',
     );
     final check = verifiedFilter.check(measure);
     expect(check.state, MeasureAccessState.visible);
