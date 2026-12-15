@@ -8,7 +8,7 @@
     "municipality": "42-topki",
     "authors": [
       "Черепенькин Тимур Антонович",
-      "Ударцев Степан [отчество уточняется]"
+      "Ударцев Степан Александрович"
     ],
     "schema": "Связи: SituationMeasure, MeasureDocument, MeasureSource. В денормализованном seed источник содержит Source.code, а MeasureSource представлен полями is_primary и sort_order. RuleGroup.code уникален; Rule.group_code ссылается на него. Поле territory — Territory.code. `_meta.contacts` — минимальный блок контактов КСЗН. Календарные даты — YYYY-MM-DD, служебные метки — ISO 8601 UTC.",
     "verification_note": "В учебном seed (`_meta.status=draft_seed`) verified_at — дата подготовки учебного примера, а не подтверждение КСЗН. verified_by содержит маркер «Учебный пример (не проверено)»; это не подтверждение. validity_confirmed=true означает учебное подтверждение действия при отсутствии дат, а не официальную проверку. До релиза заменить verified_by на участника, фактически проверившего сведения; не указывать сотрудника КСЗН без согласования. В v2.3 у каждой меры с manual_check_required заполнен manual_check_note, а подтверждение срока имеет дату validity_confirmed_at.",
