@@ -303,9 +303,9 @@ class _SelectionPageState extends State<SelectionPage> {
     final saved = await service.save(
       UserProfile(
         name: current.name,
-        childrenCount: childrenCount,
-        ageGroup: ageGroup,
-        beneficiaryCategory: beneficiaryCategory,
+        childrenCount: childrenCount ?? current.childrenCount,
+        ageGroup: ageGroup ?? current.ageGroup,
+        beneficiaryCategory: beneficiaryCategory ?? current.beneficiaryCategory,
         territoryCode: session.territoryCode,
         favoriteMeasureCodes: current.favoriteMeasureCodes,
         selectionHistory: history.length > ProfileService.maxHistoryEntries

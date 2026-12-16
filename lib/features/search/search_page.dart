@@ -130,7 +130,7 @@ class _SearchPageState extends State<SearchPage> {
                   result.measure.categoryCode,
                 ),
                 levelLabel: session.catalog.levelLabel(result.measure.level),
-                relevanceNote: 'Совпадение: ${result.matchedIn}',
+                relevanceNote: 'Совпадение в ${result.matchedIn}',
                 onTap: () => AppNavigator.openMeasure(
                   context,
                   measureCode: result.measure.code,
